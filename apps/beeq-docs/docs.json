@@ -63,6 +63,30 @@
     {
       "source": "/components",
       "destination": "/components/overview"
+    },
+    {
+      "source": "/3d466e231/p/330fb4-beeq-design-system",
+      "destination": "/"
+    },
+    {
+      "source": "/3d466e231/p/3352a6-getting-started",
+      "destination": "/getting-started/introduction"
+    },
+    {
+      "source": "/3d466e231/p/319f18-releases--roadmap",
+      "destination": "/releases/changelog"
+    },
+    {
+      "source": "/3d466e231/p/980362-input/:slug*",
+      "destination": "/components/input"
+    },
+    {
+      "source": "/3d466e231/p/41989d-select/:slug*",
+      "destination": "/components/select"
+    },
+    {
+      "source": "/3d466e231/:slug*",
+      "destination": "/"
     }
   ],
   "contextual": {
