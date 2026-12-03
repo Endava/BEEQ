@@ -48,6 +48,9 @@
       "dependsOn": ["^build", { "target": "icons" }],
       "executor": "nx:run-commands",
       "inputs": ["production", "^production"],
+      "ultracache": {
+        "ignoreReads": [".stencil/**"]
+      },
       "outputs": [
         "{workspaceRoot}/dist/beeq",
         "{projectRoot}/.storybook/custom-elements.json",
