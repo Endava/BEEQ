@@ -37,7 +37,9 @@ jobs:
           pnpm exec nx affected -t build e2e eval-validate --exclude='*,!tag:publishable,!tag:core,!tag:skills' --parallel=3 --output-style=static --base="$NX_BASE" --head="$NX_HEAD"
 
       - name: 📚 Build Storybook
-        run: pnpm exec nx storybook-build beeq --parallel --output-style=static
+        run: |
+          node tools/scripts/ci-build-hash-probe.mjs storybook-before
+          pnpm exec nx storybook-build beeq --parallel --output-style=static
 
       # Fork PRs do not receive Nx Cloud workspace secrets.
       - name: Resolve Chromatic Git metadata
