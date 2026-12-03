@@ -1,4 +1,3 @@
-// Temporary CI cache-miss probe: 2026-12-03-dist-read-test.
 import { resolve } from 'node:path';
 
 import { angularOutputTarget as angular } from '@stencil/angular-output-target';
