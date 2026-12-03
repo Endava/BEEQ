@@ -23,6 +23,13 @@ jobs:
       - name: 🔃 Check sync generators
         run: pnpm exec nx sync:check
 
+      - name: Compare coordinator and worker files
+        run: |
+          set -e
+          node tools/scripts/ci-hash-diagnostics.mjs capture coordinator-check
+          pnpm exec nx run beeq:ci-hash-probe --output-style=static
+          node tools/scripts/ci-hash-diagnostics.mjs compare coordinator-check worker-check
+
       - name: 🧰 Check, Typecheck and Tests
         run: pnpm exec nx affected -t check typecheck test --parallel=3 --output-style=static --base="$NX_BASE" --head="$NX_HEAD"
 
@@ -34,10 +41,17 @@ jobs:
           # Nx's built-in browser installer detects @playwright/test, but this
           # workspace uses playwright through @vitest/browser-playwright.
           pnpm exec playwright install --with-deps chromium
+          node tools/scripts/ci-hash-diagnostics.mjs capture coordinator-build
           pnpm exec nx affected -t build e2e eval-validate --exclude='*,!tag:publishable,!tag:core,!tag:skills' --parallel=3 --output-style=static --base="$NX_BASE" --head="$NX_HEAD"
 
       - name: 📚 Build Storybook
-        run: pnpm exec nx storybook-build beeq --parallel --output-style=static
+        run: |
+          set -e
+          node tools/scripts/ci-hash-diagnostics.mjs capture coordinator-storybook
+          node tools/scripts/ci-hash-diagnostics.mjs compare coordinator-build coordinator-storybook
+          pnpm exec nx run beeq:ci-hash-probe --output-style=static
+          node tools/scripts/ci-hash-diagnostics.mjs compare coordinator-storybook worker-check
+          pnpm exec nx storybook-build beeq --parallel --output-style=static
 
       # Fork PRs do not receive Nx Cloud workspace secrets.
       - name: Resolve Chromatic Git metadata

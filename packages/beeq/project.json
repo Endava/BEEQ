@@ -16,6 +16,13 @@
     ]
   },
   "targets": {
+    "ci-hash-probe": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node tools/scripts/ci-hash-diagnostics.mjs capture worker-check"
+      }
+    },
     "start": {
       "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/dist/beeq"],
