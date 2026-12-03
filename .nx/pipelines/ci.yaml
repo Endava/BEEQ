@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://cloud.nx.app/nx-cloud/static/schemas/workflow.schema.json
+name: CI
+
+on:
+  pull-requests:
+    event: PR
+    branches: [main]
+  pushes:
+    event: PUSH
+    branches: [main]
+
+env:
+  NODE_OPTIONS: --max-old-space-size=4096
+
+jobs:
+  main:
+    runs-on: linux-large-js
+    # Start with the built-in main-job worker; add workers after measuring full CI.
+    steps:
+      - name: 🧾 NX report
+        run: pnpm exec nx report
+
+      - name: 🔃 Check sync generators
+        run: pnpm exec nx sync:check
+
+      - name: 🧰 Check, Typecheck and Tests
+        run: pnpm exec nx affected -t check typecheck test --parallel=3 --output-style=static --base="$NX_BASE" --head="$NX_HEAD"
+
+      - name: 🧪 Build, browser e2e and skill validation
+        run: |
+          set -e
+          # Fail if the project tags or targets no longer support this combined selection.
+          node tools/scripts/check-ci-target-selection.mjs
+          # Nx's built-in browser installer detects @playwright/test, but this
+          # workspace uses playwright through @vitest/browser-playwright.
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec nx affected -t build e2e eval-validate --exclude='*,!tag:publishable,!tag:core,!tag:skills' --parallel=3 --output-style=static --base="$NX_BASE" --head="$NX_HEAD"
+
+      - name: 📚 Build Storybook
+        run: pnpm exec nx storybook-build beeq --parallel --output-style=static
+
+      # Fork PRs do not receive Nx Cloud workspace secrets.
+      - name: Resolve Chromatic Git metadata
+        if: ${{ !nxcloud.is_fork }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.NX_CLOUD_VCS_TOKEN }}
+        run: node tools/scripts/nx-cloud-chromatic-git.mjs
+      - name: Publish to Chromatic
+        if: ${{ !nxcloud.is_fork }}
+        env:
+          CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+        run: |
+          test -n "$CHROMATIC_PROJECT_TOKEN" || { echo 'CHROMATIC_PROJECT_TOKEN is not configured in Nx Cloud CI.' >&2; exit 1; }
+          pnpm exec chromatic --ci --debug --storybook-build-dir dist/storybook/beeq --storybook-base-dir packages/beeq --storybook-config-dir packages/beeq/.storybook

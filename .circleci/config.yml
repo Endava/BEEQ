@@ -2,6 +2,11 @@
 # See: https://circleci.com/docs/2.0/configuration-reference
 version: 2.1
 
+parameters:
+  run-legacy-ci:
+    type: boolean
+    default: false
+
 orbs:
   nx: nrwl/nx@1.7.0
 
@@ -179,6 +184,9 @@ jobs:
 workflows:
   version: 2
   ⏳ Build and Test:
+    # Temporarily disabled while Nx Cloud CI is verified. Trigger with
+    # run-legacy-ci=true to run the legacy workflow if needed.
+    when: << pipeline.parameters.run-legacy-ci >>
     jobs:
       - main
       - chromatic:

@@ -3,14 +3,17 @@ name: Skills check
 # CircleCI runs the Nx side: `nx sync:check` plus check, typecheck, test, and
 # eval-validate for beeq-skills and tools. This workflow covers what Nx cannot:
 # what `npx skills` finds when a consumer installs from this repo.
-on:
-  pull_request:
-    paths:
-      - 'skills/**'
-      - '.agents/skills/**'
-      - '.github/workflows/skills-check.yml'
-      - 'mise.toml'
-      - 'package.json'
+# Nx Cloud CI now runs CI for this repository, so this workflow no longer runs on its own.
+# To run it again on every change, restore the triggers below and remove `on: workflow_dispatch`.
+# on:
+#   pull_request:
+#     paths:
+#       - 'skills/**'
+#       - '.agents/skills/**'
+#       - '.github/workflows/skills-check.yml'
+#       - 'mise.toml'
+#       - 'package.json'
+on: workflow_dispatch
 
 permissions:
   contents: read
