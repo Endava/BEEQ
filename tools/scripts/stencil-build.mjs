@@ -19,8 +19,6 @@
  *
  * Usage: node tools/scripts/stencil-build.mjs [--dev] [--prod] [--watch] [--serve] [--docs]
  */
-
-import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,8 +26,6 @@ import { fileURLToPath } from 'node:url';
 import { parseFlags, runTask } from '@stencil/core/cli';
 import { loadConfig } from '@stencil/core/compiler';
 import { createNodeLogger, createNodeSys } from '@stencil/core/sys/node';
-
-execFileSync(process.execPath, ['tools/scripts/ci-build-hash-probe.mjs', 'build-start'], { stdio: 'inherit' });
 
 /** Convert Windows backslash paths to slash paths, matching Stencil's own normalization. */
 const normalizePath = (path) => path.replaceAll('\\', '/');
