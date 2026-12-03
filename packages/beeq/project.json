@@ -49,7 +49,7 @@
       "executor": "nx:run-commands",
       "inputs": ["production", "^production"],
       "ultracache": {
-        "ignoreReads": [".stencil/**"]
+        "ignoreReads": [".stencil/**", "dist/beeq/**"]
       },
       "outputs": [
         "{workspaceRoot}/dist/beeq",
