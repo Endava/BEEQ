@@ -23,27 +23,18 @@ jobs:
       - name: 🔃 Check sync generators
         run: pnpm exec nx sync:check
 
-      - name: 🩺 Check formatting and lint
-        run: pnpm exec nx affected -t check --parallel=3 --output-style=static
+      - name: 🧰 Check, Typecheck and Tests
+        run: pnpm exec nx affected -t check typecheck test --parallel=3 --output-style=static --base="$NX_BASE" --head="$NX_HEAD"
 
-      - name: 🔠 Type Check
-        run: pnpm exec nx affected -t typecheck --parallel=3 --output-style=static
-
-      - name: 🧰 Unit Tests
-        run: pnpm exec nx affected -t test --parallel=3 --output-style=static
-
-      - name: 🔍 Validate skill eval graders
-        run: pnpm exec nx affected -t eval-validate --exclude='*,!tag:skills' --output-style=static
-
-      - name: ⏳ Build publishable libraries
-        run: pnpm exec nx affected -t build --exclude='*,!tag:publishable' --parallel=3 --output-style=static
-
-      - name: 🧪 Browser e2e tests
+      - name: 🧪 Build, browser e2e and skill validation
         run: |
+          set -e
+          # Fail if the project tags or targets no longer support this combined selection.
+          node tools/scripts/check-ci-target-selection.mjs
           # Nx's built-in browser installer detects @playwright/test, but this
           # workspace uses playwright through @vitest/browser-playwright.
           pnpm exec playwright install --with-deps chromium
-          pnpm exec nx affected -t e2e --exclude='*,!tag:core' --parallel=3 --output-style=static
+          pnpm exec nx affected -t build e2e eval-validate --exclude='*,!tag:publishable,!tag:core,!tag:skills' --parallel=3 --output-style=static --base="$NX_BASE" --head="$NX_HEAD"
 
       - name: 📚 Build Storybook
         run: pnpm exec nx storybook-build beeq --parallel --output-style=static
