@@ -18,4 +18,4 @@ workflows:
     steps:
       - name: Run affected tasks
         script: |
-          pnpm exec nx affected -t lint test build
+          pnpm exec nx affected -t check typcheck test
