@@ -73,13 +73,49 @@ describe('bq-table', () => {
     expect(style).toEqual({ paddingBlock: '4px', paddingInline: '4px' });
   });
 
-  it('should apply styles to selected row when `.selected` is set', async () => {
-    const { root } = await render(mkTable('', 'selected'));
-    expect(root.querySelector('tr.selected')).not.toBeNull();
-    // Selected rows have border-block-end-width: 0 set directly in the SCSS (no CSS var dependency)
-    const style = computedStyle('table.bq-table tr.selected', ['borderBlockEndWidth']);
-    expect(style.borderBlockEndWidth).toBe('0px');
-  });
+  it.each(['', 'compact', 'bordered', 'compact bordered'])(
+    'should preserve row and table layout when selection changes (%s)',
+    async (tableClass) => {
+      const { root } = await render(
+        <div>
+          {mkTable(tableClass)}
+          <p>Content after the table</p>
+        </div>,
+      );
+      const table = root.querySelector('table');
+      const rows = Array.from(root.querySelectorAll('tbody tr'));
+      const content = root.querySelector('p');
+
+      expect(table).not.toBeNull();
+      expect(rows).toHaveLength(2);
+      expect(content).not.toBeNull();
+      if (!table || !content) throw new Error('Table fixture is incomplete');
+
+      const measure = () => ({
+        rows: rows.map((row) => row.getBoundingClientRect().height),
+        table: table.getBoundingClientRect().height,
+        contentTop: content.getBoundingClientRect().top,
+      });
+      for (const borderWidth of ['1px', '4px']) {
+        table.style.setProperty('--bq-table--border-width', borderWidth);
+        const initial = measure();
+        expect(initial.rows.every((height) => height > 0)).toBe(true);
+
+        rows[0].classList.add('selected');
+        expect(measure()).toEqual(initial);
+        expect(getComputedStyle(rows[0]).borderBlockEndWidth).toBe(borderWidth);
+
+        rows[1].classList.add('selected');
+        expect(measure()).toEqual(initial);
+
+        rows[0].classList.remove('selected');
+        expect(measure()).toEqual(initial);
+
+        rows[1].classList.remove('selected');
+        expect(measure()).toEqual(initial);
+      }
+    },
+  );
 
   it('should apply border-separate and border on `.bordered` table', async () => {
     await render(mkTable('bordered'));
