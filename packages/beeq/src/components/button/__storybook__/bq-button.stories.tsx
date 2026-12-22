@@ -91,7 +91,7 @@ const Template = (args: Args) => {
 export const Primary: Story = {
   render: Template,
   args: {
-    buttonText: 'Primary button',
+    buttonText: 'Primary button - CI parity check',
   },
 };
 
