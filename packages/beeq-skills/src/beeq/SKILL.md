@@ -17,7 +17,7 @@ metadata:
 
 # Designing with BEEQ
 
-BEEQ ships standard custom elements from `@beeq/core`, design tokens, themes, and wrappers for React, Angular, and Vue. The wrappers change framework ergonomics, not component APIs.
+BEEQ provides standard custom elements from `@beeq/core`, design tokens, themes, and wrappers for React, Angular, and Vue. The wrappers change framework ergonomics, not component APIs.
 
 Teams build **their** product on top of BEEQ. Every run follows the same four steps: discover, scope, build down the ladder, verify. Building with the system brings theming, dark mode, accessibility, and consistency for free; each hand-rolled control or literal value gives one of them back.
 
