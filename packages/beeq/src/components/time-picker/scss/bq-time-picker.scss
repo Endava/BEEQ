@@ -268,7 +268,7 @@
 
   .bq-time-picker__control:not(.is-disabled):is(:focus-within, .is-open) {
     --bq-ring-width: 1px;
-    --bq-ring-offset-width: 0;
+    --bq-ring-offset-width: calc(-1 * (var(--bq-ring-width) + var(--bq-time-picker--border-width)));
     --bq-ring-color-focus: var(--_time-picker-interaction-color);
 
     border-color: var(--_time-picker-focus-border-color);

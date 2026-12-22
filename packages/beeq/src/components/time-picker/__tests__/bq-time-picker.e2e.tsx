@@ -98,6 +98,44 @@ describe('bq-time-picker', () => {
     expect(root).toHaveShadowRoot();
   });
 
+  it('should keep the focused and open outlines inside a scroll container', async () => {
+    const { root, waitForChanges } = await render(
+      <div style={{ height: '60px', overflow: 'auto', width: '240px' }}>
+        <div style={{ height: '100px' }} />
+        <bq-time-picker name="time" style={{ '--bq-time-picker--border-color-danger': 'rgb(255, 0, 0)' }} />
+      </div>,
+    );
+    const picker = root.querySelector<HTMLBqTimePickerElement>('bq-time-picker');
+    const control = getControl(picker);
+
+    await waitForStable(picker);
+    root.scrollTop = root.scrollHeight;
+    getSegment(picker, 'hour')?.focus();
+    await waitForChanges();
+    expect(control.getBoundingClientRect().bottom).toBeCloseTo(root.getBoundingClientRect().bottom, 0);
+
+    let style = getComputedStyle(control);
+    expect(style.outlineStyle).toBe('solid');
+    expect(style.outlineWidth).toBe('1px');
+    expect(Number.parseFloat(style.outlineOffset) + Number.parseFloat(style.outlineWidth)).toBeLessThanOrEqual(0);
+
+    picker.validationStatus = 'error';
+    picker.open = true;
+    picker.style.setProperty('--bq-time-picker--border-width', '3px');
+    getSegment(picker, 'hour')?.blur();
+    await waitForChanges();
+    await waitForStable(picker);
+    expect(picker.open).toBe(true);
+    expect(control).toHaveClass('is-open');
+    expect(control.matches(':focus-within')).toBe(false);
+    style = getComputedStyle(control);
+    expect(style.outlineStyle).toBe('solid');
+    expect(style.outlineWidth).toBe('1px');
+    expect(style.outlineColor).toBe('rgb(255, 0, 0)');
+    expect(style.outlineOffset).toBe('-4px');
+    expect(Number.parseFloat(style.outlineOffset) + Number.parseFloat(style.outlineWidth)).toBeLessThanOrEqual(0);
+  });
+
   it('should render hour and minute segments by default', async () => {
     const { root } = await render(<bq-time-picker name="time" />);
     const tp = root as HTMLBqTimePickerElement;
@@ -1492,7 +1530,7 @@ describe('bq-time-picker', () => {
     await waitForTransitions(root);
     expect(getComputedStyle(control).borderTopColor).toBe(focusColor);
     expect(getComputedStyle(control).outlineColor).toBe(focusColor);
-    expect(getComputedStyle(control).outlineOffset).toBe('0px');
+    expect(getComputedStyle(control).outlineOffset).toBe('-2px');
     expect(getComputedStyle(control).outlineStyle).toBe('solid');
     expect(getComputedStyle(control).outlineWidth).toBe('1px');
     colorProbe.style.backgroundColor = 'color-mix(in srgb, var(--bq-focus), transparent 88%)';
