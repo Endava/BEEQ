@@ -1,7 +1,7 @@
 {
   "extends": "nx/presets/npm.json",
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
-  "nxCloudId": "64007df8da9fd31ee8a4d06e",
+  "nxCloudId": "6b10b29b24262a4a5fb8c360",
   "useDaemonProcess": false,
   "cli": {
     "packageManager": "pnpm"

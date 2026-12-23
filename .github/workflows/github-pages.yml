@@ -3,7 +3,7 @@ name: Update Storybook (via GitHub Pages)
 on: workflow_dispatch
 
 env:
-  NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
+  NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_CI_ACCESS_TOKEN }}
 
 permissions:
   contents: read
