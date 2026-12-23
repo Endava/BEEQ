@@ -30,7 +30,7 @@ overrides:
   '@schematics/angular': '22.2.5'
   'ng-packagr': '22.2.5'
   'node-fetch': '3.3.2'
-  'nx': '24.0.3'
+  'nx': '24.1.1'
   'postcss': '8.5.23'
   'storybook': '10.6.2'
   'vite': '8.4.4'
