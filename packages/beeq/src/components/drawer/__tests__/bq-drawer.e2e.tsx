@@ -1,5 +1,5 @@
 import { h } from '@stencil/core';
-import { afterEach, beforeEach, describe, expect, it, render, vi, waitForStable } from '@stencil/vitest';
+import { afterEach, describe, expect, it, render, vi, waitForStable } from '@stencil/vitest';
 
 import { resolveColorToken } from '../../../shared/test-utils/resolveColorToken';
 import { getTextContent } from '../../../shared/utils/slot';
@@ -15,11 +15,6 @@ const resolveBoxShadowToken = (name: string) => {
   probe.remove();
   return boxShadow;
 };
-
-beforeEach(() => {
-  // !Note: Remove once the deprecated `placement` prop is removed from bq-drawer
-  vi.spyOn(console, 'warn').mockImplementation(() => {});
-});
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -211,6 +206,48 @@ describe('bq-drawer', () => {
 
     expect(panelStyle.insetInlineStart).toBe('0px');
     expect(panel.getBoundingClientRect().left).toBe(0);
+  });
+
+  it.each(['start', 'end'] as const)('should not warn when using position="%s"', async (position) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { root, setProps } = await render(<bq-drawer open position={position} />);
+    const drawer = root as HTMLBqDrawerElement;
+
+    expect(warn).not.toHaveBeenCalled();
+    expect(drawer.placement).toBe(position === 'start' ? 'left' : 'right');
+
+    await setProps({ position: position === 'start' ? 'end' : 'start' });
+    await waitForStable(root);
+
+    expect(warn).not.toHaveBeenCalled();
+    expect(drawer.placement).toBe(position === 'start' ? 'right' : 'left');
+  });
+
+  it.each([
+    ['left', 'start'],
+    ['right', 'end'],
+  ] as const)('should warn and apply deprecated placement="%s"', async (placement, position) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { root, setProps } = await render(<bq-drawer placement={placement} />);
+    const drawer = root as HTMLBqDrawerElement;
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("'placement' prop is deprecated"));
+    expect(drawer.position).toBe(position);
+
+    warn.mockClear();
+    await setProps({ placement: placement === 'left' ? 'right' : 'left' });
+    await waitForStable(root);
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("'placement' prop is deprecated"));
+    expect(drawer.position).toBe(position === 'start' ? 'end' : 'start');
+  });
+
+  it('should not warn when using the default position', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { root } = await render(<bq-drawer />);
+
+    expect(warn).not.toHaveBeenCalled();
+    expect((root as HTMLBqDrawerElement).placement).toBe('right');
   });
 
   it('should render a backdrop when enableBackdrop is true', async () => {

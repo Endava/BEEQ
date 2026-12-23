@@ -80,6 +80,7 @@ export class BqDrawer {
   private footerElem: HTMLElement;
   private drawerElem: HTMLDivElement;
   private OPEN_CSS_CLASS = 'bq-drawer--open';
+  private syncingPlacement = false;
 
   // Reference to host HTML element
   // ===================================
@@ -108,8 +109,11 @@ export class BqDrawer {
   /** If true, the drawer component will be shown */
   @Prop({ reflect: true, mutable: true }) open: boolean;
 
-  /** @deprecated Defines the position of the drawer */
-  @Prop({ reflect: true, mutable: true }) placement: TDrawerPlacement = 'right';
+  /**
+   * @deprecated Defines the position of the drawer
+   * @default 'right'
+   */
+  @Prop({ reflect: true, mutable: true }) placement: TDrawerPlacement;
 
   /** Defines the position of the drawer */
   @Prop({ reflect: true, mutable: true }) position: TDrawerPosition = 'end';
@@ -133,6 +137,7 @@ export class BqDrawer {
    */
   @Watch('placement')
   handlePlacementChange() {
+    if (this.syncingPlacement) return;
     if (!isNil(this.placement)) {
       console.warn(
         `❗️ [bq-drawer]: the 'placement' prop is deprecated and it will be removed in the future. Please use 'position' instead.`,
@@ -158,7 +163,12 @@ export class BqDrawer {
       end: 'right',
       start: 'left',
     };
-    this.placement = (syncPlacementMap[this.position] as TDrawerPlacement) || this.placement;
+    this.syncingPlacement = true;
+    try {
+      this.placement = (syncPlacementMap[this.position] as TDrawerPlacement) || this.placement;
+    } finally {
+      this.syncingPlacement = false;
+    }
   }
 
   // Events section
@@ -182,9 +192,9 @@ export class BqDrawer {
   // =====================================
 
   componentWillLoad() {
-    this.handlePositionChange();
     // !TO BE REMOVED: Delete this once the deprecated `placement` property is removed
-    this.handlePlacementChange();
+    if (!isNil(this.placement)) this.handlePlacementChange();
+    else this.handlePositionChange();
     // `@Watch('open')` doesn't run for the initial value, so an initially open drawer needs the class here
     if (this.open) this.el.classList.add(this.OPEN_CSS_CLASS);
   }
