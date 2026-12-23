@@ -1,6 +1,7 @@
 import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
+import { createRef, ref } from 'lit-html/directives/ref.js';
 import { fn } from 'storybook/test';
 
 import { INPUT_VALIDATION } from '../../input/bq-input.types';
@@ -236,6 +237,34 @@ export const Default: Story = {
 export const Open: Story = {
   render: Template,
   args: { open: true },
+};
+
+export const ScrollableDialog: Story = {
+  name: 'Focus outline in a scrollable dialog',
+  render: (args) => {
+    const dialog = createRef<HTMLBqDialogElement>();
+
+    return html`
+      <style>
+        .bq-story-date-picker-dialog::part(body) {
+          max-block-size: 12rem;
+          padding-block-end: 0;
+        }
+        .bq-story-date-picker-dialog__intro {
+          min-block-size: 18rem;
+        }
+      </style>
+      <bq-button @bqClick=${() => dialog.value?.show()}>Open dialog</bq-button>
+      <bq-dialog class="bq-story-date-picker-dialog" ${ref(dialog)}>
+        <h5 class="bold" slot="title">Date picker focus outline</h5>
+        <div class="bq-story-date-picker-dialog__intro">
+          <p>Scroll to the bottom, then focus or open the date picker. Check that its outline is visible on every side.</p>
+        </div>
+        ${Template({ ...args, name: 'dialog-date', value: '2026-05-15', placement: 'top-end' })}
+        <bq-button slot="footer" @bqClick=${() => dialog.value?.hide()}>Close</bq-button>
+      </bq-dialog>
+    `;
+  },
 };
 
 /* ------------------------------ Selection types ---------------------------- */

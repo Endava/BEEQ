@@ -143,6 +143,44 @@ describe('bq-date-picker', () => {
     expect(root).toHaveShadowRoot();
   });
 
+  it('should keep the focused and open outlines inside a scroll container', async () => {
+    const { root, waitForChanges } = await render(
+      <div style={{ height: '60px', overflow: 'auto', width: '240px' }}>
+        <div style={{ height: '100px' }} />
+        <bq-date-picker name="date-picker" style={{ '--bq-date-picker--border-color-danger': 'rgb(255, 0, 0)' }} />
+      </div>,
+    );
+    const picker = root.querySelector<HTMLBqDatePickerElement>('bq-date-picker');
+    const control = picker.shadowRoot.querySelector<HTMLElement>('[part="control"]');
+
+    await waitForStable(picker);
+    root.scrollTop = root.scrollHeight;
+    getSegment(picker, 'day')?.focus();
+    await waitForChanges();
+    expect(control.getBoundingClientRect().bottom).toBeCloseTo(root.getBoundingClientRect().bottom, 0);
+
+    let style = getComputedStyle(control);
+    expect(style.outlineStyle).toBe('solid');
+    expect(style.outlineWidth).toBe('1px');
+    expect(Number.parseFloat(style.outlineOffset) + Number.parseFloat(style.outlineWidth)).toBeLessThanOrEqual(0);
+
+    picker.validationStatus = 'error';
+    picker.open = true;
+    picker.style.setProperty('--bq-date-picker--border-width', '3px');
+    getSegment(picker, 'day')?.blur();
+    await waitForChanges();
+    await waitForStable(picker);
+    expect(picker.open).toBe(true);
+    expect(control).toHaveClass('is-open');
+    expect(control.matches(':focus-within')).toBe(false);
+    style = getComputedStyle(control);
+    expect(style.outlineStyle).toBe('solid');
+    expect(style.outlineWidth).toBe('1px');
+    expect(style.outlineColor).toBe('rgb(255, 0, 0)');
+    expect(style.outlineOffset).toBe('-4px');
+    expect(Number.parseFloat(style.outlineOffset) + Number.parseFloat(style.outlineWidth)).toBeLessThanOrEqual(0);
+  });
+
   it('should render with panel opened when `open` is set initially', async () => {
     const { root } = await render(<bq-date-picker name="date-picker" open />);
     const datePicker = root as HTMLBqDatePickerElement;

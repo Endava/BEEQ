@@ -79,7 +79,7 @@
   // outline so it respects the focus token.
   &:not(.is-disabled):is(:focus-within, .is-open) {
     --bq-ring-width: 1px;
-    --bq-ring-offset-width: 0;
+    --bq-ring-offset-width: calc(-1 * (var(--bq-ring-width) + var(--bq-date-picker--border-width)));
     --bq-ring-color-focus: var(--bq-focus);
 
     border-color: var(--bq-focus);
