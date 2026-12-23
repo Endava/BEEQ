@@ -256,7 +256,7 @@ export const ScrollableDialog: Story = {
       </style>
       <bq-button @bqClick=${() => dialog.value?.show()}>Open dialog</bq-button>
       <bq-dialog class="bq-story-date-picker-dialog" ${ref(dialog)}>
-        <h2 slot="title">Date picker focus outline</h2>
+        <h5 class="bold" slot="title">Date picker focus outline</h5>
         <div class="bq-story-date-picker-dialog__intro">
           <p>Scroll to the bottom, then focus or open the date picker. Check that its outline is visible on every side.</p>
         </div>

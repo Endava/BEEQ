@@ -228,7 +228,7 @@ export const ScrollableDialog: Story = {
       </style>
       <bq-button @bqClick=${() => dialog.value?.show()}>Open dialog</bq-button>
       <bq-dialog class="bq-story-time-picker-dialog" ${ref(dialog)}>
-        <h2 slot="title">Time picker focus outline</h2>
+        <h5 class="bold" slot="title">Time picker focus outline</h5>
         <div class="bq-story-time-picker-dialog__intro">
           <p>Scroll to the bottom, then focus or open the time picker. Check that its outline is visible on every side.</p>
         </div>
