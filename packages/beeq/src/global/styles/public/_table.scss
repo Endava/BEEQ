@@ -100,7 +100,6 @@
   }
 
   .bq-table tr.selected {
-    border-block-end-width: 0;
     background-color: var(--bq-table--row-selected-bg);
     outline: var(--bq-table--border-width) solid var(--bq-table--row-selected-border);
     outline-offset: -2px;
