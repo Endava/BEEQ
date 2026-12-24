@@ -1,33 +1,29 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 
-import { CARD_BORDER_RADIUS, CARD_TYPE } from '../bq-card.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-card.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-card');
+
+const meta = preview.meta({
   title: 'Components/Card',
   component: 'bq-card',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
-  argTypes: {
-    border: { control: 'select', options: [...CARD_BORDER_RADIUS] },
-    type: { control: 'select', options: [...CARD_TYPE] },
-    // This control is not part of the component
-    content: { control: 'text', table: { disable: true } },
-  },
+  argTypes,
   args: {
     border: 'm',
     type: 'default',
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
   <style>
@@ -152,7 +148,7 @@ const Template = (args: Args) => html`
   </div>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
   args: {
     content: `
@@ -174,9 +170,9 @@ export const Default: Story = {
       </div>
     `,
   },
-};
+});
 
-export const FeatureHighlights: Story = {
+export const FeatureHighlights = meta.story({
   render: Template,
   args: {
     content: `
@@ -203,9 +199,9 @@ export const FeatureHighlights: Story = {
       </div>
     `,
   },
-};
+});
 
-export const PerformanceOverview: Story = {
+export const PerformanceOverview = meta.story({
   render: Template,
   args: {
     content: `
@@ -224,9 +220,9 @@ export const PerformanceOverview: Story = {
       </div>
     `,
   },
-};
+});
 
-export const DetailedContent: Story = {
+export const DetailedContent = meta.story({
   render: Template,
   args: {
     content: `
@@ -240,9 +236,9 @@ export const DetailedContent: Story = {
       </div>
     `,
   },
-};
+});
 
-export const MiniCard: Story = {
+export const MiniCard = meta.story({
   render: Template,
   args: {
     content: `
@@ -263,4 +259,4 @@ export const MiniCard: Story = {
     `,
     type: 'minimal',
   },
-};
+});

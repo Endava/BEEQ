@@ -1,30 +1,25 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { fn } from 'storybook/test';
 
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import { getRandomFromArray } from '../../../shared/utils';
-import { NOTIFICATION_BORDER_RADIUS, NOTIFICATION_TYPE } from '../bq-notification.types';
+import { NOTIFICATION_TYPE } from '../bq-notification.types';
 import mdx from './bq-notification.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-notification');
+
+const meta = preview.type<{ args: { customIcon?: boolean } }>().meta({
   title: 'Components/Notification',
   component: 'bq-notification',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
-  argTypes: {
-    'auto-dismiss': { control: 'boolean' },
-    'disable-close': { control: 'boolean' },
-    'hide-icon': { control: 'boolean' },
-    border: { control: 'select', options: [...NOTIFICATION_BORDER_RADIUS] },
-    open: { control: 'boolean' },
-    time: { control: 'number' },
-    type: { control: 'select', options: [...NOTIFICATION_TYPE] },
-    // Not part of the component API, but used for the story
-    customIcon: { control: 'boolean', table: { disable: true } },
-  },
+  argTypes,
   args: {
     'auto-dismiss': false,
     'disable-close': false,
@@ -41,10 +36,7 @@ const meta: Meta = {
     bqAfterOpen: fn(),
     bqAfterClose: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
   <style>
@@ -53,7 +45,7 @@ const Template = (args: Args) => html`
       flex-direction: row;
       gap: 1rem;
     }
-    .bq-story-notification [slot='footer'] {
+    .bq-story-notification [slot="footer"] {
       display: flex;
       gap: var(--bq-spacing-xs);
     }
@@ -72,7 +64,8 @@ const Template = (args: Args) => html`
       @bqAfterOpen=${args.bqAfterOpen}
       @bqAfterClose=${args.bqAfterClose}
     >
-      ${args.customIcon ? html`<bq-icon name="thumbs-up" slot="icon"></bq-icon>` : nothing} Title
+      ${args.customIcon ? html`<bq-icon name="thumbs-up" slot="icon"></bq-icon>` : nothing}
+      Title
     </bq-notification>
 
     <bq-notification
@@ -88,7 +81,8 @@ const Template = (args: Args) => html`
       @bqAfterOpen=${args.bqAfterOpen}
       @bqAfterClose=${args.bqAfterClose}
     >
-      ${args.customIcon ? html`<bq-icon name="thumbs-up" slot="icon"></bq-icon>` : nothing} Title
+      ${args.customIcon ? html`<bq-icon name="thumbs-up" slot="icon"></bq-icon>` : nothing}
+      Title
       <span slot="body">
         This is some description text text
         <a class="bq-link" href="https://example.com">Link</a>
@@ -108,7 +102,8 @@ const Template = (args: Args) => html`
       @bqAfterOpen=${args.bqAfterOpen}
       @bqAfterClose=${args.bqAfterClose}
     >
-      ${args.customIcon ? html`<bq-icon name="thumbs-up" slot="icon"></bq-icon>` : nothing} Title
+      ${args.customIcon ? html`<bq-icon name="thumbs-up" slot="icon"></bq-icon>` : nothing}
+      Title
       <span slot="body">
         This is some description text text
         <a class="bq-link" href="https://example.com">Link</a>
@@ -121,55 +116,55 @@ const Template = (args: Args) => html`
   </div>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
   args: {
     open: true,
   },
-};
+});
 
-export const ErrorType: Story = {
+export const ErrorType = meta.story({
   name: 'Error',
   render: Template,
   args: {
     open: true,
     type: 'error',
   },
-};
+});
 
-export const Neutral: Story = {
+export const Neutral = meta.story({
   render: Template,
   args: {
     open: true,
     type: 'neutral',
   },
-};
+});
 
-export const Success: Story = {
+export const Success = meta.story({
   render: Template,
   args: {
     open: true,
     type: 'success',
   },
-};
+});
 
-export const Warning: Story = {
+export const Warning = meta.story({
   render: Template,
   args: {
     open: true,
     type: 'warning',
   },
-};
+});
 
-export const CustomIcon: Story = {
+export const CustomIcon = meta.story({
   render: Template,
   args: {
     open: true,
     customIcon: true,
   },
-};
+});
 
-export const Stacked: Story = {
+export const Stacked = meta.story({
   render: (args: Args) => {
     const onButtonClick = () => {
       const [type] = getRandomFromArray(NOTIFICATION_TYPE as unknown as string[], 1);
@@ -208,12 +203,13 @@ export const Stacked: Story = {
         }
       </style>
       <p class="bq-story-notification-stacked__summary">
-        The notification component creates and manages the notification portal, a fixed-position element that allows for
-        stacking multiple notifications vertically.
+        The notification component creates and manages the notification portal,
+        a fixed-position element that allows for stacking multiple notifications
+        vertically.
       </p>
       <p class="bq-story-notification-stacked__note">
-        Only one instance of the notification portal exists and it is added or removed from the DOM as required when
-        notifications are displayed.
+        Only one instance of the notification portal exists and it is added or
+        removed from the DOM as required when notifications are displayed.
       </p>
       <bq-button @bqClick=${onButtonClick}>Open notification</bq-button>
     `;
@@ -222,4 +218,4 @@ export const Stacked: Story = {
     'auto-dismiss': true,
     time: 3500,
   },
-};
+});

@@ -1,4 +1,5 @@
-import { ArgTypes, Title, Subtitle } from '@storybook/addon-docs/blocks';
+import { Title, Subtitle } from '@storybook/addon-docs/blocks';
+import { ManifestTable } from '../../../../.storybook/manifest-table';
 
 <div className="bq-doc__wrapper" data-theme="light">
   <div className="bq-doc__container" >
@@ -34,10 +35,10 @@ import { ArgTypes, Title, Subtitle } from '@storybook/addon-docs/blocks';
 
     <Subtitle>bq-readcrumb</Subtitle>
 
-    <ArgTypes of="bq-breadcrumb" />
+    <ManifestTable tagName="bq-breadcrumb" />
 
     <Subtitle>bq-readcrumb-item</Subtitle>
 
-    <ArgTypes of="bq-breadcrumb-item" />
+    <ManifestTable tagName="bq-breadcrumb-item" />
   </div>
 </div>

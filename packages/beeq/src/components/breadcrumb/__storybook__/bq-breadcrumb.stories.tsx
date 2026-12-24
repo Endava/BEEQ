@@ -1,42 +1,42 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
+import { fn } from 'storybook/test';
 
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-breadcrumb.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-breadcrumb');
+
+const meta = preview.type<{ args: { customSeparator?: string; useLinks?: boolean } }>().meta({
   title: 'Components/Breadcrumb',
   component: 'bq-breadcrumb',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
-  argTypes: {
-    'aria-label': { control: 'text' },
-    // Event handlers
-    bqBlur: { action: 'bqBlur', table: { disable: true } },
-    bqClick: { action: 'bqClick', table: { disable: true } },
-    bqFocus: { action: 'bqFocus', table: { disable: true } },
-    // Not part of the public API, so we don't want to expose it in the docs
-    text: { control: 'text', table: { disable: true } },
-    customSeparator: { control: 'text', table: { disable: true } },
-    useLinks: { control: 'boolean', table: { disable: true } },
-  },
+  argTypes,
   args: {
-    'aria-label': 'Breadcrumbs',
-    text: 'text',
+    label: 'Breadcrumbs',
+    bqBlur: fn(),
+    bqClick: fn(),
+    bqFocus: fn(),
     customSeparator: '',
     useLinks: false,
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
-  <bq-breadcrumb label=${args['aria-label']} @bqBlur=${args.bqBlur} @bqClick=${args.bqClick} @bqFocus=${args.bqFocus}>
+  <bq-breadcrumb
+    label=${args.label}
+    @bqBlur=${args.bqBlur}
+    @bqClick=${args.bqClick}
+    @bqFocus=${args.bqFocus}
+  >
     ${unsafeHTML(args.customSeparator)}
     <bq-breadcrumb-item
       href=${ifDefined(args.useLinks ? 'https://example.com/' : null)}
@@ -71,21 +71,21 @@ const Template = (args: Args) => html`
   </bq-breadcrumb>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
   args: {},
-};
+});
 
-export const CaretSeparator: Story = {
+export const CaretSeparator = meta.story({
   render: Template,
   args: {
     customSeparator: '<bq-icon name="caret-right" size="12" slot="separator" />',
   },
-};
+});
 
-export const Links: Story = {
+export const Links = meta.story({
   render: Template,
   args: {
     useLinks: true,
   },
-};
+});

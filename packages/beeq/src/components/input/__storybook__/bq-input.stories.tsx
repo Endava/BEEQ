@@ -1,82 +1,23 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
-import { fn } from 'storybook/test';
 
-import { INPUT_TYPE, INPUT_VALIDATION } from '../bq-input.types';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-input.mdx';
+import { createInputArgs, inputArgTypes, inputControls } from './bq-input.shared';
 
-const meta: Meta = {
+const meta = preview.type<{ args: { showPrefix?: boolean; showSuffix?: boolean } }>().meta({
   title: 'Components/Input',
   component: 'bq-input',
   parameters: {
+    controls: inputControls,
     docs: {
       page: mdx,
     },
   },
-  argTypes: {
-    autocapitalize: { control: 'text' },
-    autocomplete: { control: 'text' },
-    autofocus: { control: 'boolean' },
-    'clear-button-label': { control: 'text' },
-    'debounce-time': { control: 'number' },
-    'disable-clear': { control: 'boolean' },
-    disabled: { control: 'boolean' },
-    max: { control: 'text' },
-    maxlength: { control: 'number' },
-    min: { control: 'text' },
-    minlength: { control: 'number' },
-    name: { control: 'text' },
-    pattern: { control: 'text' },
-    placeholder: { control: 'text' },
-    readonly: { control: 'boolean' },
-    required: { control: 'boolean' },
-    step: { control: 'text' },
-    type: { control: 'select', options: [...INPUT_TYPE] },
-    'validation-status': { control: 'select', options: [...INPUT_VALIDATION] },
-    value: { control: 'text' },
-    // Not part of the public API, so we don't want to expose it in the docs
-    noLabel: { control: 'boolean', table: { disable: true } },
-    hasLabelTooltip: { control: 'boolean', table: { disable: true } },
-    noHelperText: { control: 'boolean', table: { disable: true } },
-    optionalLabel: { control: 'boolean', table: { disable: true } },
-    prefix: { control: 'boolean', table: { disable: true } },
-    suffix: { control: 'boolean', table: { disable: true } },
-  },
-  args: {
-    autocapitalize: 'off',
-    autocomplete: 'off',
-    autofocus: false,
-    'clear-button-label': 'Clear value',
-    'disable-clear': false,
-    disabled: false,
-    'debounce-time': 0,
-    form: undefined,
-    inputmode: 'text',
-    max: undefined,
-    maxlength: undefined,
-    min: undefined,
-    minlength: undefined,
-    name: 'bq-input',
-    pattern: undefined,
-    readonly: false,
-    required: false,
-    step: undefined,
-    type: 'text',
-    placeholder: 'Placeholder',
-    'validation-status': 'none',
-    value: undefined,
-    // Events
-    bqBlur: fn(),
-    bqChange: fn(),
-    bqClear: fn(),
-    bqFocus: fn(),
-    bqInput: fn(),
-  },
-};
-export default meta;
-
-type Story = StoryObj;
+  argTypes: inputArgTypes,
+  args: createInputArgs(),
+});
 
 const Template = (args: Args) => {
   const tooltipTemplate = args.hasLabelTooltip
@@ -118,13 +59,13 @@ const Template = (args: Args) => {
         align-items: center;
       }
 
-      .bq-story-input div[slot='label'] {
+      .bq-story-input div[slot="label"] {
         display: flex;
         flex: 1 1 0%;
         align-items: center;
       }
 
-      .bq-story-input span[slot='helper-text'] {
+      .bq-story-input span[slot="helper-text"] {
         display: flex;
         align-items: center;
         gap: var(--bq-spacing-xs);
@@ -145,6 +86,7 @@ const Template = (args: Args) => {
       ?disable-clear=${args['disable-clear']}
       ?disabled=${args.disabled}
       form=${ifDefined(args.form)}
+      form-validation-message=${ifDefined(args['form-validation-message'])}
       inputmode=${ifDefined(args.inputmode)}
       max=${ifDefined(args.max)}
       maxlength=${ifDefined(args.maxlength)}
@@ -166,8 +108,8 @@ const Template = (args: Args) => {
       @bqInput=${args.bqInput}
     >
       ${!args.noLabel ? label : nothing}
-      ${args.prefix ? html`<bq-icon name="user-circle" slot="prefix"></bq-icon>` : nothing}
-      ${args.suffix ? html`<bq-icon name="gear" slot="suffix"></bq-icon>` : nothing}
+      ${args.showPrefix ? html`<bq-icon name="user-circle" slot="prefix"></bq-icon>` : nothing}
+      ${args.showSuffix ? html`<bq-icon name="gear" slot="suffix"></bq-icon>` : nothing}
       ${
         !args.noHelperText
           ? html`
@@ -182,18 +124,18 @@ const Template = (args: Args) => {
   `;
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
-};
+});
 
-export const Value: Story = {
+export const Value = meta.story({
   render: Template,
   args: {
     value: 'Hello World!',
   },
-};
+});
 
-export const Numeric: Story = {
+export const Numeric = meta.story({
   render: Template,
   args: {
     type: 'number',
@@ -203,41 +145,41 @@ export const Numeric: Story = {
     value: 0,
     required: true,
   },
-};
+});
 
-export const Prefix: Story = {
+export const Prefix = meta.story({
   render: Template,
   args: {
-    prefix: true,
+    showPrefix: true,
   },
-};
+});
 
-export const Suffix: Story = {
+export const Suffix = meta.story({
   render: Template,
   args: {
-    suffix: true,
+    showSuffix: true,
   },
-};
+});
 
-export const PrefixAndSuffix: Story = {
+export const PrefixAndSuffix = meta.story({
   name: 'Prefix and Suffix',
   render: Template,
   args: {
-    prefix: true,
-    suffix: true,
+    showPrefix: true,
+    showSuffix: true,
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: Template,
   args: {
     disabled: true,
-    prefix: true,
-    suffix: true,
+    showPrefix: true,
+    showSuffix: true,
   },
-};
+});
 
-export const ValidationStatus: Story = {
+export const ValidationStatus = meta.story({
   name: 'Validation',
   render: (args) => html`
     <style>
@@ -249,64 +191,76 @@ export const ValidationStatus: Story = {
     </style>
     <div class="bq-story-input-validation">
       <!-- Error -->
-      ${Template({ ...args, name: 'bq-input-error', 'validation-status': 'error' })}
+      ${Template({
+        ...args,
+        name: 'bq-input-error',
+        'validation-status': 'error',
+      })}
       <!-- Success -->
-      ${Template({ ...args, name: 'bq-input-success', 'validation-status': 'success' })}
+      ${Template({
+        ...args,
+        name: 'bq-input-success',
+        'validation-status': 'success',
+      })}
       <!-- Warning -->
-      ${Template({ ...args, name: 'bq-input-warning', 'validation-status': 'warning' })}
+      ${Template({
+        ...args,
+        name: 'bq-input-warning',
+        'validation-status': 'warning',
+      })}
     </div>
   `,
   args: {
-    prefix: true,
-    suffix: true,
+    showPrefix: true,
+    showSuffix: true,
   },
-};
+});
 
-export const Optional: Story = {
+export const Optional = meta.story({
   name: 'Label with "Optional"',
   render: Template,
   args: {
     optionalLabel: true,
-    prefix: true,
-    suffix: true,
+    showPrefix: true,
+    showSuffix: true,
   },
-};
+});
 
-export const Tooltip: Story = {
+export const Tooltip = meta.story({
   name: 'Label with "Info tooltip"',
   render: Template,
   args: {
     hasLabelTooltip: true,
     optionalLabel: true,
-    prefix: true,
-    suffix: true,
+    showPrefix: true,
+    showSuffix: true,
   },
   parameters: {
     layout: 'centered',
   },
-};
+});
 
-export const NoLabel: Story = {
+export const NoLabel = meta.story({
   name: 'With no Label',
   render: Template,
   args: {
     noLabel: true,
-    prefix: true,
-    suffix: true,
+    showPrefix: true,
+    showSuffix: true,
   },
-};
+});
 
-export const NoHelperText: Story = {
+export const NoHelperText = meta.story({
   name: 'With no Helper Text',
   render: Template,
   args: {
     noHelperText: true,
-    prefix: true,
-    suffix: true,
+    showPrefix: true,
+    showSuffix: true,
   },
-};
+});
 
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => {
     const handleFormSubmit = (ev: Event) => {
       ev.preventDefault();
@@ -383,7 +337,10 @@ export const WithForm: Story = {
           }
         }
       </style>
-      <link rel="stylesheet" href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css" />
+      <link
+        rel="stylesheet"
+        href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css"
+      />
 
       <div class="bq-story-input-form">
         <bq-card>
@@ -469,16 +426,18 @@ export const WithForm: Story = {
       </div>
 
       <script type="module">
-        import hljs from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js';
-        import javascript from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js';
+        import hljs from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js";
+        import javascript from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js";
 
-        hljs.registerLanguage('javascript', javascript);
+        hljs.registerLanguage("javascript", javascript);
         hljs.highlightAll();
 
-        document.querySelectorAll('div.language-javascript').forEach((block) => {
-          hljs.highlightElement(block);
-        });
+        document
+          .querySelectorAll("div.language-javascript")
+          .forEach((block) => {
+            hljs.highlightElement(block);
+          });
       </script>
     `;
   },
-};
+});

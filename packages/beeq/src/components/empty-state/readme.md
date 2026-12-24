@@ -30,9 +30,11 @@ An Empty State is a UI component displayed when there is no data or content avai
 
 | Part          | Description                                                                                                        |
 | ------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `"base"`      |                                                                                                                    |
 | `"body"`      | The container `<div>` that wraps the alert description content                                                     |
 | `"footer"`    | The container `<div>` that wraps the alert footer content                                                          |
 | `"icon"`      | The `<bq-icon>` element used to render a predefined icon size based on the empty state size (small, medium, large) |
+| `"svg"`       |                                                                                                                    |
 | `"thumbnail"` | The container `<div>` that wraps the thumbnail element                                                             |
 | `"title"`     | The container `<div>` that wraps the empty state title content                                                     |
 | `"wrapper"`   | The wrapper container `<div>` of the element inside the shadow DOM                                                 |

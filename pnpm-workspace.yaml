@@ -25,16 +25,9 @@ allowBuilds:
 overrides:
   '@angular-devkit/core': '22.2.5'
   '@angular-devkit/schematics': '22.2.5'
-  '@custom-elements-manifest/analyzer': '0.11.0'
   '@module-federation/enhanced': '0.22.0'
-  '@schematics/angular': '22.2.5'
-  'ng-packagr': '22.2.5'
-  'node-fetch': '3.3.2'
   'nx': '24.0.3'
-  'postcss': '8.5.23'
-  'storybook': '11.0.7'
-  'vite': '8.4.4'
-  'vitest': '5.0.5'
+  'typescript': '6.0.3'
 
 minimumReleaseAgeExclude:
   - '@stencil/vitest@1.13.2'

@@ -1,14 +1,18 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html } from 'lit-html';
 
 import { isChromatic, skipSnapshotParameters } from '../../../../.storybook/chromatic-parameters';
-import { SPINNER_SIZE, SPINNER_TEXT_POSITION } from '../bq-spinner.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-spinner.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-spinner', ['text']);
+
+const meta = preview.type<{ args: { text?: string } }>().meta({
   title: 'Components/Spinner',
   component: 'bq-spinner',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
@@ -18,10 +22,7 @@ const meta: Meta = {
     },
   },
   argTypes: {
-    animation: { control: 'boolean' },
-    'text-position': { control: 'select', options: [...SPINNER_TEXT_POSITION] },
-    size: { control: 'select', options: [...SPINNER_SIZE] },
-    // Not part of the component, the text data is handled in a slot
+    ...argTypes,
     text: { control: 'text' },
   },
   args: {
@@ -31,54 +32,59 @@ const meta: Meta = {
     // Not part of the component
     text: 'Loading...',
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => {
   // In Chromatic environment, always set animation to false
   const animation = isChromatic() ? false : args.animation;
 
   return html`
-    <bq-spinner ?animation=${animation} size=${args.size} text-position=${args['text-position']}>
+    <bq-spinner
+      ?animation=${animation}
+      size=${args.size}
+      text-position=${args['text-position']}
+    >
       <span>${args.text}</span>
     </bq-spinner>
   `;
 };
 
-export const Large: Story = {
+export const Large = meta.story({
   render: Template,
   parameters: skipSnapshotParameters,
-};
+});
 
-export const Medium: Story = {
+export const Medium = meta.story({
   render: Template,
   args: {
     size: 'medium',
   },
   parameters: skipSnapshotParameters,
-};
+});
 
-export const Small: Story = {
+export const Small = meta.story({
   render: Template,
   args: {
     size: 'small',
   },
   parameters: skipSnapshotParameters,
-};
+});
 
-export const CustomIcon: Story = {
+export const CustomIcon = meta.story({
   render: (args: Args) => {
     // In Chromatic environment, always set animation to false
     const animation = isChromatic() ? false : args.animation;
 
     return html`
-      <bq-spinner ?animation=${animation} size=${args.size} text-position=${args['text-position']}>
+      <bq-spinner
+        ?animation=${animation}
+        size=${args.size}
+        text-position=${args['text-position']}
+      >
         <bq-icon name="spinner-gap" slot="icon"></bq-icon>
         <span>${args.text}</span>
       </bq-spinner>
     `;
   },
   parameters: skipSnapshotParameters,
-};
+});

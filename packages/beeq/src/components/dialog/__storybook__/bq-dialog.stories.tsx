@@ -1,33 +1,31 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { fn } from 'storybook/test';
 
-import { DIALOG_BORDER_RADIUS, DIALOG_FOOTER_APPEARANCE, DIALOG_SIZE } from '../bq-dialog.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
+import { DIALOG_FOOTER_APPEARANCE } from '../bq-dialog.types';
 import mdx from './bq-dialog.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-dialog');
+
+const meta = preview.type<{ args: { noContent?: boolean; noFooter?: boolean } }>().meta({
   title: 'Components/Dialog',
   component: 'bq-dialog',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
   argTypes: {
-    'disable-backdrop': { control: 'boolean' },
-    'disable-close-click-outside': { control: 'boolean' },
-    'disable-close-esc-keydown': { control: 'boolean' },
-    'footer-appearance': { control: 'inline-radio', options: [...DIALOG_FOOTER_APPEARANCE] },
-    'hide-close-button': { control: 'boolean' },
-    border: { control: 'select', options: [...DIALOG_BORDER_RADIUS] },
-    open: { control: 'boolean' },
-    size: { control: 'select', options: [...DIALOG_SIZE] },
-    // Not part of the public API
-    noContent: { control: 'boolean', table: { disable: true } },
-    noFooter: { control: 'boolean', table: { disable: true } },
-    customClose: { control: 'text', table: { disable: true } },
+    ...argTypes,
+    'footer-appearance': {
+      control: 'inline-radio',
+      options: [...DIALOG_FOOTER_APPEARANCE],
+    },
   },
   args: {
     'disable-backdrop': false,
@@ -48,11 +46,7 @@ const meta: Meta = {
     bqAfterOpen: fn(),
     bqAfterClose: fn(),
   },
-};
-
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => {
   const handleOpenDialog = async () => {
@@ -62,13 +56,13 @@ const Template = (args: Args) => {
 
   return html`
     <style>
-      .bq-story-dialog h5[slot='title'] {
+      .bq-story-dialog h5[slot="title"] {
         display: flex;
         align-items: center;
         gap: var(--bq-spacing-s);
       }
 
-      .bq-story-dialog div[slot='footer'] {
+      .bq-story-dialog div[slot="footer"] {
         display: flex;
         gap: var(--bq-spacing-xs);
       }
@@ -96,16 +90,23 @@ const Template = (args: Args) => {
     >
       ${ifDefined(args.customClose) ? unsafeHTML(args.customClose) : nothing}
       <h5 class="bold" slot="title">
-        <bq-icon name="info" size="30" color="text--accent" role="img" title="Info"></bq-icon>
+        <bq-icon
+          name="info"
+          size="30"
+          color="text--accent"
+          role="img"
+          title="Info"
+        ></bq-icon>
         Title
       </h5>
       ${
         !args.noContent
           ? html`
             <p>
-              Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the
-              industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and
-              scrambled it to make a type specimen book.
+              Lorem Ipsum is simply dummy text of the printing and typesetting
+              industry. Lorem Ipsum has been the industry's standard dummy text
+              ever since the 1500s, when an unknown printer took a galley of
+              type and scrambled it to make a type specimen book.
             </p>
           `
           : nothing
@@ -125,38 +126,38 @@ const Template = (args: Args) => {
   `;
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
   args: {
     open: true,
   },
-};
+});
 
-export const HighlightFooter: Story = {
+export const HighlightFooter = meta.story({
   render: Template,
   args: {
     open: true,
     'footer-appearance': 'highlight',
   },
-};
+});
 
-export const NoFooter: Story = {
+export const NoFooter = meta.story({
   render: Template,
   args: {
     open: true,
     noFooter: true,
   },
-};
+});
 
-export const NoBackdrop: Story = {
+export const NoBackdrop = meta.story({
   render: Template,
   args: {
     open: true,
     'disable-backdrop': true,
   },
-};
+});
 
-export const CustomCloseButton: Story = {
+export const CustomCloseButton = meta.story({
   render: Template,
   args: {
     open: true,
@@ -177,7 +178,7 @@ export const CustomCloseButton: Story = {
       </bq-button>
     `,
   },
-};
+});
 
 const ConfirmTemplate = (args: Args) => {
   const handleOpenDialog = async () => {
@@ -198,7 +199,7 @@ const ConfirmTemplate = (args: Args) => {
 
   return html`
     <style>
-      .bq-story-dialog h5[slot='title'] {
+      .bq-story-dialog h5[slot="title"] {
         display: flex;
         align-items: center;
         gap: var(--bq-spacing-s);
@@ -209,12 +210,14 @@ const ConfirmTemplate = (args: Args) => {
         color: var(--bq-text--secondary);
       }
 
-      .bq-story-dialog div[slot='footer'] {
+      .bq-story-dialog div[slot="footer"] {
         display: flex;
         gap: var(--bq-spacing-xs);
       }
     </style>
-    <bq-button variant="ghost" @bqClick=${handleOpenDialog}>Deactivate account</bq-button>
+    <bq-button variant="ghost" @bqClick=${handleOpenDialog}
+      >Deactivate account</bq-button
+    >
     <bq-dialog
       class="bq-story-dialog"
       ?disable-backdrop=${args['disable-backdrop']}
@@ -232,24 +235,37 @@ const ConfirmTemplate = (args: Args) => {
       @bqAfterClose=${args.bqAfterClose}
     >
       <h5 class="bold" slot="title">
-        <bq-icon name="info" size="30" color="icon--danger" role="img" title="Danger"></bq-icon>
+        <bq-icon
+          name="info"
+          size="30"
+          color="icon--danger"
+          role="img"
+          title="Danger"
+        ></bq-icon>
         Deactivate account
       </h5>
-      <p>Are your sure you want to deactivate your account? All of your data will be permanently removed.</p>
+      <p>
+        Are your sure you want to deactivate your account? All of your data will
+        be permanently removed.
+      </p>
       <span> This action cannot be undone </span>
       <div slot="footer">
-        <bq-button appearance="secondary" @bqClick=${handleDialogCancel}> Cancel </bq-button>
-        <bq-button variant="danger" @bqClick=${handleDialogConfirm}> Yes, deactivate </bq-button>
+        <bq-button appearance="secondary" @bqClick=${handleDialogCancel}>
+          Cancel
+        </bq-button>
+        <bq-button variant="danger" @bqClick=${handleDialogConfirm}>
+          Yes, deactivate
+        </bq-button>
       </div>
     </bq-dialog>
   `;
 };
 
-export const DialogConfirm: Story = {
+export const DialogConfirm = meta.story({
   render: ConfirmTemplate,
   args: {
     'disable-close-click-outside': true,
     'disable-close-esc-keydown': true,
     'hide-close-button': true,
   },
-};
+});

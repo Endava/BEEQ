@@ -10,7 +10,7 @@
   "collection:main": "./dist/collection/index.js",
   "customElements": "./custom-elements.json",
   "unpkg": "./dist/beeq/beeq.esm.js",
-  "files": ["dist/"],
+  "files": ["dist/", "custom-elements.json"],
   "dependencies": {
     "@floating-ui/core": "^1.8.0",
     "@floating-ui/dom": "^1.8.0",

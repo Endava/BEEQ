@@ -1,4 +1,4 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
@@ -6,69 +6,32 @@ import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
 import { skipSnapshotParameters } from '../../../../.storybook/chromatic-parameters';
-import { INPUT_VALIDATION } from '../../input/bq-input.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-select.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-select');
+
+interface SelectStoryArgs {
+  customTags?: boolean;
+  options?: string;
+  showPrefix?: boolean;
+  showSuffix?: boolean;
+}
+
+const meta = preview.type<{ args: SelectStoryArgs }>().meta({
   title: 'Components/Select',
   component: 'bq-select',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
   argTypes: {
-    autofocus: { control: 'boolean' },
-    'clear-button-label': { control: 'text' },
-    'debounce-time': { control: 'number' },
-    'disable-clear': { control: 'boolean' },
-    'disable-search': { control: 'boolean' },
-    'disable-scroll-lock': { control: 'boolean' },
-    distance: { control: 'number' },
-    disabled: { control: 'boolean' },
-    form: { control: 'text' },
-    'form-validation-message': { control: 'text' },
-    'keep-open-on-select': { control: 'boolean' },
-    name: { control: 'text' },
-    'max-tags-visible': { control: 'number' },
-    multiple: { control: 'boolean' },
-    open: { control: 'boolean' },
-    'panel-height': { control: 'text' },
-    placement: {
-      control: 'select',
-      options: [
-        'top',
-        'top-start',
-        'top-end',
-        'bottom',
-        'bottom-start',
-        'bottom-end',
-        'right',
-        'right-start',
-        'right-end',
-        'left',
-        'left-start',
-        'left-end',
-      ],
-    },
-    placeholder: { control: 'text' },
-    readonly: { control: 'boolean' },
-    required: { control: 'boolean' },
-    'same-width': { control: 'boolean' },
-    'enable-checkboxes': { control: 'boolean' },
-    skidding: { control: 'number' },
-    strategy: { control: 'select', options: ['fixed', 'absolute'] },
-    'validation-status': { control: 'select', options: [...INPUT_VALIDATION] },
+    ...argTypes,
+    // Multiple selection accepts an array of values.
     value: { control: 'object' },
-    // Not part of the public API, so we don't want to expose it in the docs
-    noLabel: { control: 'boolean', table: { disable: true } },
-    hasLabelTooltip: { control: 'boolean', table: { disable: true } },
-    noHelperText: { control: 'boolean', table: { disable: true } },
-    optionalLabel: { control: 'boolean', table: { disable: true } },
-    prefix: { control: 'boolean', table: { disable: true } },
-    suffix: { control: 'boolean', table: { disable: true } },
-    customTags: { control: 'boolean', table: { disable: true } },
-    options: { control: 'text', table: { disable: true } },
   },
   args: {
     autofocus: false,
@@ -140,10 +103,7 @@ const meta: Meta = {
     bqSelect: fn(),
     bqInput: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 // Options data for stories that needs an object representation of the options
 const defaultOptionsData = [
@@ -238,7 +198,7 @@ const Template = (args: Args) => {
         flex-grow: 1;
         align-items: center;
       }
-      .bq-story-select div[slot='label'] {
+      .bq-story-select div[slot="label"] {
         display: flex;
         flex: 1 1 0%;
       }
@@ -249,7 +209,7 @@ const Template = (args: Args) => {
         line-height: var(--bq-font-line-height--small);
         text-wrap: nowrap;
       }
-      .bq-story-select span[slot='helper-text'] {
+      .bq-story-select span[slot="helper-text"] {
         display: flex;
         align-items: center;
         gap: var(--bq-spacing-xs);
@@ -336,12 +296,7 @@ const Template = (args: Args) => {
                 </bq-tag>`;
                 } else if (index === args['max-tags-visible']) {
                   return html`
-                  <bq-tag
-                    key="more"
-                    size="xsmall"
-                    variant="filled"
-                    slot="tags"
-                  >
+                  <bq-tag key="more" size="xsmall" variant="filled" slot="tags">
                     +${args.value.length - index}
                   </bq-tag>
                 `;
@@ -351,8 +306,8 @@ const Template = (args: Args) => {
           : nothing
       }
       ${!args.noLabel ? label : nothing}
-      ${args.prefix ? html`<bq-icon name="user-circle" slot="prefix"></bq-icon>` : nothing}
-      ${args.suffix ? html`<bq-icon name="arrow-down" slot="suffix"></bq-icon>` : nothing}
+      ${args.showPrefix ? html`<bq-icon name="user-circle" slot="prefix"></bq-icon>` : nothing}
+      ${args.showSuffix ? html`<bq-icon name="arrow-down" slot="suffix"></bq-icon>` : nothing}
       ${
         !args.noHelperText
           ? html`
@@ -368,11 +323,11 @@ const Template = (args: Args) => {
   `;
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
-};
+});
 
-export const Open: Story = {
+export const Open = meta.story({
   render: (args: Args) => html`
     <style>
       .bq-story-select-open {
@@ -387,39 +342,39 @@ export const Open: Story = {
     autofocus: true,
     open: true,
   },
-};
+});
 
-export const InitialValue: Story = {
+export const InitialValue = meta.story({
   render: Template,
   args: {
     value: 'swimming',
   },
-};
+});
 
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
   render: Template,
   args: {
     readonly: true,
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: Template,
   args: {
     disabled: true,
   },
-};
+});
 
-export const Multiple: Story = {
+export const Multiple = meta.story({
   render: Template,
   args: {
     'keep-open-on-select': true,
     multiple: true,
     value: ['running', 'biking', 'pizza'],
   },
-};
+});
 
-export const MultipleCheckboxes: Story = {
+export const MultipleCheckboxes = meta.story({
   render: Template,
   args: {
     'keep-open-on-select': true,
@@ -427,9 +382,9 @@ export const MultipleCheckboxes: Story = {
     'enable-checkboxes': true,
     value: ['running', 'biking', 'pizza'],
   },
-};
+});
 
-export const MultipleCustomRender: Story = {
+export const MultipleCustomRender = meta.story({
   render: Template,
   args: {
     'keep-open-on-select': true,
@@ -437,9 +392,9 @@ export const MultipleCustomRender: Story = {
     customTags: true,
     value: ['running', 'biking', 'pizza'],
   },
-};
+});
 
-export const NestedOptions: Story = {
+export const NestedOptions = meta.story({
   name: 'Nested options',
   render: Template,
   args: {
@@ -457,23 +412,23 @@ export const NestedOptions: Story = {
       'react:intermediate',
     ],
   },
-};
+});
 
-export const Prefix: Story = {
+export const Prefix = meta.story({
   render: Template,
   args: {
-    prefix: true,
+    showPrefix: true,
   },
-};
+});
 
-export const Suffix: Story = {
+export const Suffix = meta.story({
   render: Template,
   args: {
-    suffix: true,
+    showSuffix: true,
   },
-};
+});
 
-export const Validation: Story = {
+export const Validation = meta.story({
   render: (args) => html`
     <style>
       .bq-story-select-validation {
@@ -496,62 +451,62 @@ export const Validation: Story = {
       ${Template({ ...args, 'validation-status': 'success', value: 5 })}
     </div>
   `,
-};
+});
 
-export const Optional: Story = {
+export const Optional = meta.story({
   name: 'Label with "Optional"',
   render: Template,
   args: {
     optionalLabel: true,
-    prefix: true,
+    showPrefix: true,
   },
-};
+});
 
-export const Tooltip: Story = {
+export const Tooltip = meta.story({
   name: 'Label with "Info tooltip"',
   render: Template,
   args: {
     hasLabelTooltip: true,
     optionalLabel: true,
-    prefix: true,
+    showPrefix: true,
   },
   parameters: {
     layout: 'centered',
   },
-};
+});
 
-export const Placement: Story = {
+export const Placement = meta.story({
   name: 'Panel placement',
   render: Template,
   args: {
     hasLabelTooltip: true,
     placement: 'top',
-    prefix: true,
+    showPrefix: true,
   },
   parameters: {
     layout: 'centered',
   },
-};
+});
 
-export const NoLabel: Story = {
+export const NoLabel = meta.story({
   name: 'With no Label',
   render: Template,
   args: {
     noLabel: true,
-    prefix: true,
+    showPrefix: true,
   },
-};
+});
 
-export const NoHelperText: Story = {
+export const NoHelperText = meta.story({
   name: 'With no Helper Text',
   render: Template,
   args: {
     noHelperText: true,
-    prefix: true,
+    showPrefix: true,
   },
-};
+});
 
-export const MultilineOptions: Story = {
+export const MultilineOptions = meta.story({
   render: Template,
   args: {
     options: `
@@ -578,9 +533,9 @@ export const MultilineOptions: Story = {
       </bq-option>
     `,
   },
-};
+});
 
-export const DisplayValue: Story = {
+export const DisplayValue = meta.story({
   render: Template,
   args: {
     placeholder: 'Select a payment method',
@@ -617,9 +572,9 @@ export const DisplayValue: Story = {
       </bq-option>
     `,
   },
-};
+});
 
-export const Reset: Story = {
+export const Reset = meta.story({
   render: (args: Args) => {
     const handleSelect = async (event: CustomEvent<{ value: string }>) => {
       args.bqSelect(event);
@@ -644,8 +599,8 @@ export const Reset: Story = {
       <div class="bq-story-select-reset">
         <h4>Reset</h4>
         <p>
-          This example demonstrates the <code>reset</code> method. After 2 seconds, the value will be reset to the
-          initial value.
+          This example demonstrates the <code>reset</code> method. After 2
+          seconds, the value will be reset to the initial value.
         </p>
         ${Template({ ...args, bqSelect: handleSelect })}
       </div>
@@ -654,9 +609,9 @@ export const Reset: Story = {
   args: {
     value: 'swimming',
   },
-};
+});
 
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => {
     const handleFormSubmit = (ev: Event) => {
       ev.preventDefault();
@@ -692,12 +647,12 @@ export const WithForm: Story = {
           flex-direction: column;
           row-gap: var(--bq-spacing-m);
         }
-        .bq-story-select-form label[slot='label'] {
+        .bq-story-select-form label[slot="label"] {
           display: flex;
           flex-grow: 1;
           align-items: center;
         }
-        .bq-story-select-form span[slot='helper-text'] {
+        .bq-story-select-form span[slot="helper-text"] {
           display: flex;
           align-items: center;
           gap: var(--bq-spacing-xs);
@@ -730,13 +685,21 @@ export const WithForm: Story = {
           border-radius: var(--bq-radius--s);
         }
       </style>
-      <link rel="stylesheet" href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css" />
+      <link
+        rel="stylesheet"
+        href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css"
+      />
 
       <div class="bq-story-select-form">
         <bq-card>
           <h4>User data</h4>
           <form @submit=${handleFormSubmit}>
-            <bq-input name="fullName" value="Brad Bernie Beckett" autocomplete="name" required>
+            <bq-input
+              name="fullName"
+              value="Brad Bernie Beckett"
+              autocomplete="name"
+              required
+            >
               <label slot="label">Full Name</label>
             </bq-input>
             <div class="bq-story-select-form__row">
@@ -747,11 +710,22 @@ export const WithForm: Story = {
                 <bq-option value="non-binary">Non-binary</bq-option>
                 <bq-option value="other">Other</bq-option>
               </bq-select>
-              <bq-input name="bdayYear" type="number" value="1983" autocomplete="bday-year" required>
+              <bq-input
+                name="bdayYear"
+                type="number"
+                value="1983"
+                autocomplete="bday-year"
+                required
+              >
                 <label slot="label">Year of birth date (YYYY)</label>
               </bq-input>
             </div>
-            <bq-select name="prevCountries" value='["ro","us"]' multiple autocomplete="country-name">
+            <bq-select
+              name="prevCountries"
+              value='["ro","us"]'
+              multiple
+              autocomplete="country-name"
+            >
               <label slot="label">Previous countries</label>
               <bq-option value="au">Australia</bq-option>
               <bq-option value="ca">Canada</bq-option>
@@ -786,21 +760,23 @@ export const WithForm: Story = {
       </div>
 
       <script type="module">
-        import hljs from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js';
-        import javascript from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js';
+        import hljs from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js";
+        import javascript from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js";
 
-        hljs.registerLanguage('javascript', javascript);
+        hljs.registerLanguage("javascript", javascript);
         hljs.highlightAll();
 
-        document.querySelectorAll('div.language-javascript').forEach((block) => {
-          hljs.highlightElement(block);
-        });
+        document
+          .querySelectorAll("div.language-javascript")
+          .forEach((block) => {
+            hljs.highlightElement(block);
+          });
       </script>
     `;
   },
-};
+});
 
-export const AsyncOptions: Story = {
+export const AsyncOptions = meta.story({
   args: { 'debounce-time': 200 },
   parameters: { ...skipSnapshotParameters },
   render: (args: Args) => {
@@ -872,9 +848,11 @@ export const AsyncOptions: Story = {
         }
       </style>
       <p class="bq-story-select-async__intro">
-        Search for "swim" or "pizza" to replace the options after a simulated request.
-        Search for "unknown" to show an empty result. The query stays in the input while options change.
-        Deleting all text clears a single selection; deleting the multiple-select search keeps selected activities.
+        Search for "swim" or "pizza" to replace the options after a simulated
+        request. Search for "unknown" to show an empty result. The query stays
+        in the input while options change. Deleting all text clears a single
+        selection; deleting the multiple-select search keeps selected
+        activities.
       </p>
       <div class="bq-story-select-async__grid">
         ${[false, true].map(
@@ -895,20 +873,28 @@ export const AsyncOptions: Story = {
                 args.bqClear(event);
               }}
             >
-              <label slot="label">${multiple ? 'Multiple activities' : 'Single activity'}</label>
-              <span slot="helper-text">Results load after 500 ms. Selected activities stay available.</span>
-              ${defaultOptionsData
-                .slice(0, 3)
-                .map((option) => html`<bq-option value=${option.value}>${option.label}</bq-option>`)}
+              <label slot="label"
+                >${multiple ? 'Multiple activities' : 'Single activity'}</label
+              >
+              <span slot="helper-text"
+                >Results load after 500 ms. Selected activities stay
+                available.</span
+              >
+              ${defaultOptionsData.slice(0, 3).map(
+                (option) =>
+                  html`<bq-option value=${option.value}
+                      >${option.label}</bq-option
+                    >`,
+              )}
             </bq-select>
           `,
         )}
       </div>
     `;
   },
-};
+});
 
-export const CustomFiltering: Story = {
+export const CustomFiltering = meta.story({
   render: (args: Args) => {
     // Simulate an API call with a delay
     const fetchFilteredOptions = async (query: string) => {
@@ -1039,13 +1025,19 @@ export const CustomFiltering: Story = {
           border-radius: var(--bq-radius--m);
         }
       </style>
-      <link rel="stylesheet" href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css" />
+      <link
+        rel="stylesheet"
+        href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css"
+      />
       <div class="bq-story-select-filtering">
         <h4>Custom filtering</h4>
         <p>
-          This example demonstrates custom filtering of options with loading states and visibility toggling. It uses the
-          <code>bqInput</code> (with <code>event.preventDefault()</code>) and <code>bqSelect</code> events to handle the
-          input and selection events. The handler opens the panel explicitly so keyboard searches also show their results.
+          This example demonstrates custom filtering of options with loading
+          states and visibility toggling. It uses the
+          <code>bqInput</code> (with <code>event.preventDefault()</code>) and
+          <code>bqSelect</code> events to handle the input and selection events.
+          The handler opens the panel explicitly so keyboard searches also show
+          their results.
         </p>
         <pre>
           <code class="language-javascript">
@@ -1062,10 +1054,10 @@ export const CustomFiltering: Story = {
         ${Template({ ...args, bqInput: handleInput, bqSelect: handleSelect })}
       </div>
       <script type="module">
-        import hljs from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js';
-        import javascript from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js';
+        import hljs from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js";
+        import javascript from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js";
 
-        hljs.registerLanguage('javascript', javascript);
+        hljs.registerLanguage("javascript", javascript);
         hljs.highlightAll();
       </script>
     `;
@@ -1074,9 +1066,9 @@ export const CustomFiltering: Story = {
     placeholder: 'Search options...',
     'debounce-time': 300,
   },
-};
+});
 
-export const ScrollableContainer: Story = {
+export const ScrollableContainer = meta.story({
   render: (args: Args) => html`
     <style>
       .bq-story-select-scrollable {
@@ -1121,13 +1113,15 @@ export const ScrollableContainer: Story = {
     <div class="bq-story-select-scrollable">
       <h4>Scroll Behavior Demo</h4>
       <p>
-        This example demonstrates how the Select behaves in scrollable containers. The Select uses a simple and reliable
-        approach:
-        <strong>body scroll lock</strong> + <strong>auto-close on ancestor scroll</strong>.
+        This example demonstrates how the Select behaves in scrollable
+        containers. The Select uses a simple and reliable approach:
+        <strong>body scroll lock</strong> +
+        <strong>auto-close on ancestor scroll</strong>.
       </p>
       <p class="bq-story-select-scrollable__hint">
-        (Try to scroll the container below. The Select will close automatically, while the page body scroll is being
-        locked until the Select panel is closed.)
+        (Try to scroll the container below. The Select will close automatically,
+        while the page body scroll is being locked until the Select panel is
+        closed.)
       </p>
 
       <!-- Scrollable container with Select inside -->
@@ -1135,23 +1129,41 @@ export const ScrollableContainer: Story = {
         <div class="bq-story-select-scrollable__content">
           <p>This is a scrollable container with some content...</p>
           <div class="bq-story-select-scrollable__stack">
-            <p>📝 <strong>When Select is closed:</strong> You can scroll this container normally.</p>
-            <p>🔒 <strong>When Select is open:</strong> Body scroll is locked to prevent background scrolling.</p>
             <p>
-              ⚡ <strong>Auto-close behavior:</strong> The Select panel closes automatically when you scroll anywhere.
+              📝 <strong>When Select is closed:</strong> You can scroll this
+              container normally.
+            </p>
+            <p>
+              🔒 <strong>When Select is open:</strong> Body scroll is locked to
+              prevent background scrolling.
+            </p>
+            <p>
+              ⚡ <strong>Auto-close behavior:</strong> The Select panel closes
+              automatically when you scroll anywhere.
             </p>
           </div>
 
           <!-- Select component inside scrollable container -->
-          <div class="bq-story-select-scrollable__select">${Template({ ...args, placeholder: 'Select inside scrollable container' })}</div>
+          <div class="bq-story-select-scrollable__select">
+            ${Template({
+              ...args,
+              placeholder: 'Select inside scrollable container',
+            })}
+          </div>
 
           <div class="bq-story-select-scrollable__stack">
             <p>More content below the Select...</p>
-            <p>🎯 <strong>Try this:</strong> Open the Select, then try to scroll this container.</p>
-            <p>✨ <strong>Expected behavior:</strong> The Select panel will close immediately.</p>
             <p>
-              🚀 <strong>Why this works:</strong> Simple scroll detection prevents floating panels from becoming
-              detached.
+              🎯 <strong>Try this:</strong> Open the Select, then try to scroll
+              this container.
+            </p>
+            <p>
+              ✨ <strong>Expected behavior:</strong> The Select panel will close
+              immediately.
+            </p>
+            <p>
+              🚀 <strong>Why this works:</strong> Simple scroll detection
+              prevents floating panels from becoming detached.
             </p>
           </div>
         </div>
@@ -1161,12 +1173,14 @@ export const ScrollableContainer: Story = {
       <div class="bq-story-select-scrollable__footer">
         <p>This content is in the normal page body flow.</p>
         <p>
-          <strong>Body scroll behavior:</strong> When the Select above is opened, the body scroll is locked. This
-          prevents the page from scrolling in the background while the panel is open.
+          <strong>Body scroll behavior:</strong> When the Select above is
+          opened, the body scroll is locked. This prevents the page from
+          scrolling in the background while the panel is open.
         </p>
         <p>
-          <strong>Accessibility note:</strong> This approach follows established patterns used by major design systems
-          and provides a consistent, predictable user experience.
+          <strong>Accessibility note:</strong> This approach follows established
+          patterns used by major design systems and provides a consistent,
+          predictable user experience.
         </p>
       </div>
     </div>
@@ -1176,4 +1190,4 @@ export const ScrollableContainer: Story = {
     open: false,
     placeholder: 'Select inside container',
   },
-};
+});

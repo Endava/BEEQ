@@ -1,29 +1,25 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { fn } from 'storybook/test';
 
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-checkbox.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-checkbox', ['label']);
+
+const meta = preview.type<{ args: { label?: string } }>().meta({
   title: 'Components/Checkbox',
   component: 'bq-checkbox',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
   argTypes: {
-    'background-on-hover': { control: 'boolean' },
-    checked: { control: 'boolean' },
-    disabled: { control: 'boolean' },
-    'form-id': { control: 'text' },
-    'form-validation-message': { control: 'text' },
-    indeterminate: { control: 'boolean' },
-    name: { control: 'text' },
-    required: { control: 'boolean' },
-    value: { control: 'text' },
-    // Not part of the component
+    ...argTypes,
     label: { control: 'text' },
   },
   args: {
@@ -43,10 +39,7 @@ const meta: Meta = {
     bqFocus: fn(),
     bqChange: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
   <bq-checkbox
@@ -67,45 +60,41 @@ const Template = (args: Args) => html`
   </bq-checkbox>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
-};
+});
 
-export const LongLabel: Story = {
+export const LongLabel = meta.story({
   render: Template,
   args: {
     label: 'By clicking here, I state that I have read and understood the terms and conditions.',
   },
-  parameters: {
-    viewport: {
-      defaultViewport: 'mobile1',
-    },
-  },
-};
+  globals: { viewport: { value: 'mobile1' } },
+});
 
-export const BackgroundOnHover: Story = {
+export const BackgroundOnHover = meta.story({
   render: Template,
   args: {
     'background-on-hover': true,
   },
   name: 'Background on hover',
-};
+});
 
-export const Checked: Story = {
+export const Checked = meta.story({
   render: Template,
   args: {
     checked: true,
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: Template,
   args: {
     disabled: true,
   },
-};
+});
 
-export const Indeterminate: Story = {
+export const Indeterminate = meta.story({
   render: (args: Args) => {
     const allCheckboxChange = (event) => {
       const interestCheckboxes = [
@@ -129,20 +118,44 @@ export const Indeterminate: Story = {
     };
 
     return html`
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+      <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;"
+      >
         ${Template(args)}
         <div>
-          <bq-checkbox value="all" name="all-interests" background-on-hover @bqChange=${allCheckboxChange}>
+          <bq-checkbox
+            value="all"
+            name="all-interests"
+            background-on-hover
+            @bqChange=${allCheckboxChange}
+          >
             Interests
           </bq-checkbox>
-          <div style="display: flex; flex-direction: column; margin-inline-start: 24px;">
-            <bq-checkbox value="music" name="interest" background-on-hover @bqChange=${interestCheckboxChange}>
+          <div
+            style="display: flex; flex-direction: column; margin-inline-start: 24px;"
+          >
+            <bq-checkbox
+              value="music"
+              name="interest"
+              background-on-hover
+              @bqChange=${interestCheckboxChange}
+            >
               Music
             </bq-checkbox>
-            <bq-checkbox value="travel" name="interest" background-on-hover @bqChange=${interestCheckboxChange}>
+            <bq-checkbox
+              value="travel"
+              name="interest"
+              background-on-hover
+              @bqChange=${interestCheckboxChange}
+            >
               Travel
             </bq-checkbox>
-            <bq-checkbox value="sport" name="interest" background-on-hover @bqChange=${interestCheckboxChange}>
+            <bq-checkbox
+              value="sport"
+              name="interest"
+              background-on-hover
+              @bqChange=${interestCheckboxChange}
+            >
               Sport
             </bq-checkbox>
           </div>
@@ -153,9 +166,9 @@ export const Indeterminate: Story = {
   args: {
     indeterminate: true,
   },
-};
+});
 
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: (args: Args) => {
     const handleFormSubmit = (ev: Event) => {
       ev.preventDefault();
@@ -213,7 +226,10 @@ export const WithForm: Story = {
           border-radius: var(--bq-radius--s);
         }
       </style>
-      <link rel="stylesheet" href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css" />
+      <link
+        rel="stylesheet"
+        href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css"
+      />
       <div class="bq-story-checkbox-form">
         <bq-card>
           <h4>Sign in to your account</h4>
@@ -221,7 +237,11 @@ export const WithForm: Story = {
             <bq-input name="email" type="email" autocomplete="email">
               <label slot="label">Email address</label>
             </bq-input>
-            <bq-input name="password" type="password" autocomplete="current-password">
+            <bq-input
+              name="password"
+              type="password"
+              autocomplete="current-password"
+            >
               <label slot="label">Password</label>
             </bq-input>
             <!-- Checkbox -->
@@ -250,15 +270,17 @@ export const WithForm: Story = {
       </div>
 
       <script type="module">
-        import hljs from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js';
-        import javascript from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js';
+        import hljs from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js";
+        import javascript from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js";
 
-        hljs.registerLanguage('javascript', javascript);
+        hljs.registerLanguage("javascript", javascript);
         hljs.highlightAll();
 
-        document.querySelectorAll('div.language-javascript').forEach((block) => {
-          hljs.highlightElement(block);
-        });
+        document
+          .querySelectorAll("div.language-javascript")
+          .forEach((block) => {
+            hljs.highlightElement(block);
+          });
       </script>
     `;
   },
@@ -269,4 +291,4 @@ export const WithForm: Story = {
     required: true,
     value: 'terms',
   },
-};
+});

@@ -1,4 +1,5 @@
-import { ArgTypes, Title, Subtitle } from '@storybook/addon-docs/blocks';
+import { Title, Subtitle } from '@storybook/addon-docs/blocks';
+import { ManifestTable } from '../../../../.storybook/manifest-table';
 
 <div className="bq-doc__wrapper" data-theme="light">
   <div className="bq-doc__container">
@@ -27,10 +28,10 @@ import { ArgTypes, Title, Subtitle } from '@storybook/addon-docs/blocks';
 
     <Subtitle>bq-accordion-group</Subtitle>
 
-    <ArgTypes of="bq-accordion-group" />
+    <ManifestTable tagName="bq-accordion-group" />
 
     <Subtitle>bq-accordion</Subtitle>
 
-    <ArgTypes of="bq-accordion" />
+    <ManifestTable tagName="bq-accordion" />
   </div>
 </div>

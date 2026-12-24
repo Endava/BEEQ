@@ -16,7 +16,33 @@
     ]
   },
   "targets": {
+    "generate-cem": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["production", "{workspaceRoot}/tsconfig.base.json"],
+      "outputs": ["{projectRoot}/cem/custom-elements.json", "{projectRoot}/cem/beeq.html-custom-data.json"],
+      "options": {
+        "command": "node --import tsx packages/beeq/cem.config.ts"
+      }
+    },
+    "test-cem": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "command": "pnpm exec vitest run --project cem",
+        "cwd": "packages/beeq"
+      }
+    },
+    "watch-cem": {
+      "executor": "nx:run-commands",
+      "continuous": true,
+      "readyWhen": { "logMatches": "Watching BEEQ components for manifest changes" },
+      "options": {
+        "command": "node --import tsx packages/beeq/cem.config.ts --watch"
+      }
+    },
     "start": {
+      "dependsOn": [{ "target": "watch-cem", "waitFor": "ready" }],
       "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/dist/beeq"],
       "continuous": true,
@@ -45,7 +71,7 @@
       }
     },
     "build": {
-      "dependsOn": ["^build", { "target": "icons" }],
+      "dependsOn": ["^build", { "target": "icons" }, "generate-cem"],
       "executor": "nx:run-commands",
       "inputs": ["production", "^production"],
       "ultracache": {
@@ -53,7 +79,6 @@
       },
       "outputs": [
         "{workspaceRoot}/dist/beeq",
-        "{projectRoot}/.storybook/custom-elements.json",
         "{workspaceRoot}/packages/beeq-angular/src/directives",
         "{workspaceRoot}/packages/beeq-angular/standalone/src/directives",
         "{workspaceRoot}/packages/beeq-react/src/components.ts",

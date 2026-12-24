@@ -1,51 +1,24 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { fn } from 'storybook/test';
 
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-dropdown.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-dropdown');
+
+const meta = preview.meta({
   title: 'Components/Dropdown',
   component: 'bq-dropdown',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
-  argTypes: {
-    'disable-scroll-lock': { control: 'boolean' },
-    disabled: { control: 'boolean' },
-    distance: { control: 'number' },
-    placement: {
-      control: 'select',
-      options: [
-        'top',
-        'top-start',
-        'top-end',
-        'bottom',
-        'bottom-start',
-        'bottom-end',
-        'right',
-        'right-start',
-        'right-end',
-        'left',
-        'left-start',
-        'left-end',
-      ],
-    },
-    open: { control: 'boolean' },
-    'panel-height': { control: 'text' },
-    'keep-open-on-select': { control: 'boolean' },
-    'same-width': { control: 'boolean' },
-    skidding: { control: 'number' },
-    strategy: { control: 'select', options: ['fixed', 'absolute'] },
-    // Event handlers
-    bqSelect: { table: { disable: true } },
-    // Not part of the public API, so we don't want to expose it in the
-    trigger: { control: 'text', table: { disable: true } },
-    enableOptionGroup: { control: 'boolean', table: { disable: true } },
-  },
+  argTypes,
   args: {
     'disable-scroll-lock': false,
     disabled: false,
@@ -60,10 +33,7 @@ const meta: Meta = {
     // Events
     bqSelect: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => {
   const optionItems = html`
@@ -124,7 +94,7 @@ const Template = (args: Args) => {
   `;
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: (args: Args) => html`
     ${Template({
       ...args,
@@ -139,9 +109,9 @@ export const Default: Story = {
   args: {
     open: true,
   },
-};
+});
 
-export const Placement: Story = {
+export const Placement = meta.story({
   render: (args: Args) => html`
     <style>
       .bq-story-dropdown {
@@ -185,9 +155,9 @@ export const Placement: Story = {
   args: {
     open: true,
   },
-};
+});
 
-export const CustomTrigger: Story = {
+export const CustomTrigger = meta.story({
   render: (args: Args) => html`
     <style>
       .bq-story-dropdown {
@@ -215,7 +185,13 @@ export const CustomTrigger: Story = {
       ${Template({
         ...args,
         trigger: html`
-          <bq-button appearance="secondary" size="medium" type="button" variant="standard" slot="trigger">
+          <bq-button
+            appearance="secondary"
+            size="medium"
+            type="button"
+            variant="standard"
+            slot="trigger"
+          >
             <span>
               <bq-icon name="dots-three-vertical"></bq-icon>
             </span>
@@ -240,9 +216,9 @@ export const CustomTrigger: Story = {
     open: true,
     placement: 'bottom',
   },
-};
+});
 
-export const KeepOpen: Story = {
+export const KeepOpen = meta.story({
   render: (args: Args) => html`
     <style>
       .bq-story-dropdown-note {
@@ -264,8 +240,8 @@ export const KeepOpen: Story = {
     </style>
     <div class="bq-story-dropdown-note">
       <p>💡 NOTE:</p>
-      If <code>keepOpenOnSelect</code> is set, the dropdown will remain open after a selection
-      is made.
+      If <code>keepOpenOnSelect</code> is set, the dropdown will remain open
+      after a selection is made.
     </div>
     ${Template({
       ...args,
@@ -281,9 +257,9 @@ export const KeepOpen: Story = {
     'keep-open-on-select': true,
     open: true,
   },
-};
+});
 
-export const WithOptionGroup: Story = {
+export const WithOptionGroup = meta.story({
   render: (args: Args) => html`
     ${Template({
       ...args,
@@ -299,4 +275,4 @@ export const WithOptionGroup: Story = {
     open: true,
     enableOptionGroup: true,
   },
-};
+});

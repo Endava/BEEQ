@@ -1,28 +1,28 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 
-import { default as metaInput } from './bq-input.stories';
+import preview from '../../../../.storybook/preview';
+import { createInputArgs, inputArgTypes, inputControls } from './bq-input.shared';
 import mdxSearch from './bq-search.mdx';
 
-const meta: Meta = {
-  ...metaInput,
+const meta = preview.type<{ args: { showPrefix?: boolean; showSuffix?: boolean } }>().meta({
+  component: 'bq-input',
+  argTypes: inputArgTypes,
   title: 'Components/Search',
   parameters: {
+    controls: inputControls,
     docs: {
       page: mdxSearch,
     },
   },
   args: {
-    ...metaInput.args,
+    ...createInputArgs(),
     placeholder: 'Search...',
-    prefix: true,
+    showPrefix: true,
     type: 'search',
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => {
   return html`
@@ -36,7 +36,8 @@ const Template = (args: Args) => {
       ?disable-clear=${args['disable-clear']}
       ?disabled=${args.disabled}
       form=${ifDefined(args.form)}
-      iputmode=${args.inputmode}
+      form-validation-message=${ifDefined(args['form-validation-message'])}
+      inputmode=${ifDefined(args.inputmode)}
       max=${ifDefined(args.max)}
       maxlength=${ifDefined(args.maxlength)}
       min=${ifDefined(args.min)}
@@ -56,25 +57,25 @@ const Template = (args: Args) => {
       @bqFocus=${args.bqFocus}
       @bqInput=${args.bqInput}
     >
-      ${args.prefix ? html`<bq-icon name="magnifying-glass" slot="prefix"></bq-icon>` : nothing}
+      ${args.showPrefix ? html`<bq-icon name="magnifying-glass" slot="prefix"></bq-icon>` : nothing}
     </bq-input>
   `;
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
-};
+});
 
-export const Value: Story = {
+export const Value = meta.story({
   render: Template,
   args: {
     value: 'Value to search',
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: Template,
   args: {
     disabled: true,
   },
-};
+});

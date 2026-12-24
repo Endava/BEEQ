@@ -1,30 +1,26 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 
-import { TOOLTIP_PLACEMENT } from '../bq-tooltip.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-tooltip.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-tooltip');
+
+const meta = preview.meta({
   title: 'Components/Tooltip',
   component: 'bq-tooltip',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
     layout: 'centered',
   },
   argTypes: {
-    'always-visible': { control: 'boolean' },
-    distance: { control: 'number' },
+    ...argTypes,
     'display-on': { control: 'inline-radio', options: ['click', 'hover'] },
-    'hide-arrow': { control: 'boolean' },
-    placement: { control: 'select', options: TOOLTIP_PLACEMENT },
-    'same-width': { control: 'boolean' },
-    visible: { control: 'boolean' },
-    // This control is not part of the component
-    text: { control: 'text', table: { disable: true } },
-    trigger: { control: 'text', table: { disable: true } },
   },
   args: {
     'always-visible': false,
@@ -35,10 +31,7 @@ const meta: Meta = {
     visible: false,
     'same-width': false,
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
   <bq-tooltip
@@ -55,7 +48,7 @@ const Template = (args: Args) => html`
   </bq-tooltip>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
   args: {
     visible: true,
@@ -63,9 +56,9 @@ export const Default: Story = {
     text: "Yuhu! I'm a tooltip 🙃",
     trigger: 'Hover me!',
   },
-};
+});
 
-export const Bottom: Story = {
+export const Bottom = meta.story({
   render: Template,
   args: {
     placement: 'bottom',
@@ -74,9 +67,9 @@ export const Bottom: Story = {
     text: "Yuhu! I'm a tooltip 🙃",
     trigger: 'Hover me!',
   },
-};
+});
 
-export const Right: Story = {
+export const Right = meta.story({
   render: Template,
   args: {
     placement: 'right',
@@ -85,9 +78,9 @@ export const Right: Story = {
     text: "Yuhu! I'm a tooltip 🙃",
     trigger: 'Hover me!',
   },
-};
+});
 
-export const Left: Story = {
+export const Left = meta.story({
   render: Template,
   args: {
     placement: 'left',
@@ -96,9 +89,9 @@ export const Left: Story = {
     text: "Yuhu! I'm a tooltip 🙃",
     trigger: 'Hover me!',
   },
-};
+});
 
-export const NoArrow: Story = {
+export const NoArrow = meta.story({
   render: Template,
   args: {
     'hide-arrow': true,
@@ -107,9 +100,9 @@ export const NoArrow: Story = {
     text: "Yuhu! I'm a tooltip 🙃",
     trigger: 'Hover me!',
   },
-};
+});
 
-export const SameWidth: Story = {
+export const SameWidth = meta.story({
   render: Template,
   args: {
     'same-width': true,
@@ -118,9 +111,9 @@ export const SameWidth: Story = {
     text: 'Tooltip',
     trigger: 'Hover me!',
   },
-};
+});
 
-export const LongContent: Story = {
+export const LongContent = meta.story({
   render: Template,
   args: {
     visible: true,
@@ -128,9 +121,9 @@ export const LongContent: Story = {
     text: "Yuhu! I'm a tooltip 🙃, and I'm a long text that probably shouldn't be shown here but 'ce sa fac'",
     trigger: 'Hover me!',
   },
-};
+});
 
-export const AlwaysVisible: Story = {
+export const AlwaysVisible = meta.story({
   render: Template,
   args: {
     'always-visible': true,
@@ -138,9 +131,9 @@ export const AlwaysVisible: Story = {
     text: "Yuhu! I'm a tooltip 🙃, and I'm a long text that probably shouldn't be shown here but 'ce sa fac'",
     trigger: 'Hover me!',
   },
-};
+});
 
-export const DisplayOnClick: Story = {
+export const DisplayOnClick = meta.story({
   render: Template,
   args: {
     'display-on': 'click',
@@ -149,4 +142,4 @@ export const DisplayOnClick: Story = {
     text: "Yuhu! I'm a tooltip 🙃",
     trigger: 'Click me!',
   },
-};
+});

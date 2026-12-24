@@ -1,27 +1,29 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { fn } from 'storybook/test';
 
-import { SIDE_MENU_APPEARANCE, SIDE_MENU_SIZE } from '../bq-side-menu.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
+import { SIDE_MENU_SIZE } from '../bq-side-menu.types';
 import mdx from './bq-side-menu.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-side-menu');
+
+const meta = preview.meta({
   title: 'Components/Side menu',
   component: 'bq-side-menu',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
     layout: 'fullscreen',
   },
   argTypes: {
-    appearance: { control: 'select', options: [...SIDE_MENU_APPEARANCE] },
-    collapse: { control: 'boolean' },
+    ...argTypes,
     size: { control: 'inline-radio', options: [...SIDE_MENU_SIZE] },
-    // Not part of the public API
-    footerContent: { control: 'text', table: { disable: true } },
   },
   args: {
     appearance: 'default',
@@ -31,26 +33,23 @@ const meta: Meta = {
     bqCollapse: fn(),
     bqSelect: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
   <style>
-    .bq-story-side-menu div[slot='logo'] {
+    .bq-story-side-menu div[slot="logo"] {
       display: flex;
       align-items: center;
       gap: var(--bq-spacing-s);
       padding-block: var(--bq-spacing-m);
     }
 
-    .bq-story-side-menu div[slot='logo'] svg {
+    .bq-story-side-menu div[slot="logo"] svg {
       height: 2.5rem;
       width: 2.5rem;
     }
 
-    .bq-story-side-menu div[slot='logo'] h1 {
+    .bq-story-side-menu div[slot="logo"] h1 {
       white-space: nowrap;
       font-size: var(--bq-font-size--xl);
     }
@@ -82,7 +81,11 @@ const Template = (args: Args) => html`
     @bqSelect=${args.bqSelect}
   >
     <div slot="logo">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 1080 1080">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="currentColor"
+        viewBox="0 0 1080 1080"
+      >
         <path
           fill="currentColor"
           fill-rule="evenodd"
@@ -136,33 +139,33 @@ const Template = (args: Args) => html`
   </main>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
   args: {},
-};
+});
 
-export const Appearance: Story = {
+export const Appearance = meta.story({
   render: Template,
   args: {
     appearance: 'brand',
   },
-};
+});
 
-export const Collapse: Story = {
+export const Collapse = meta.story({
   render: Template,
   args: {
     collapse: true,
   },
-};
+});
 
-export const SmallSize: Story = {
+export const SmallSize = meta.story({
   render: Template,
   args: {
     size: 'small',
   },
-};
+});
 
-export const WithFooter: Story = {
+export const WithFooter = meta.story({
   render: Template,
   args: {
     footerContent: `
@@ -179,4 +182,4 @@ export const WithFooter: Story = {
       </div>
     `,
   },
-};
+});

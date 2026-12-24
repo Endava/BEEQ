@@ -48,6 +48,13 @@ export default defineVitestConfig({
         },
       },
       {
+        test: {
+          name: 'cem',
+          include: ['scripts/cem/**/*.spec.ts'],
+          environment: 'node',
+        },
+      },
+      {
         // The browser project needs its own plugins array — top-level plugins
         // aren't forwarded to the browser's Vite dev server.
         plugins: [serveBeeqSvg()],

@@ -1,25 +1,24 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html } from 'lit-html';
 
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-avatar.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-avatar');
+
+const meta = preview.meta({
   title: 'Components/Avatar',
   component: 'bq-avatar',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
   argTypes: {
-    'alt-text': { control: 'text' },
-    image: { control: 'text' },
-    label: { control: 'text' },
-    initials: { control: 'text' },
+    ...argTypes,
     shape: { control: 'inline-radio', options: ['circle', 'square'] },
-    size: { control: 'select', options: ['xsmall', 'small', 'medium', 'large'] },
-    // Not part of the component API, but used for the storybook
-    'badge-content': { control: 'text', table: { disable: true } },
   },
   args: {
     label: 'Avatar component label',
@@ -27,10 +26,7 @@ const meta: Meta = {
     size: 'medium',
     'badge-content': '9',
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
   <bq-avatar
@@ -43,23 +39,23 @@ const Template = (args: Args) => html`
   ></bq-avatar>
 `;
 
-export const Image: Story = {
+export const Image = meta.story({
   render: Template,
   args: {
     'alt-text': 'User profile',
     image:
       'https://images.unsplash.com/photo-1524593689594-aae2f26b75ab?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=1000&q=80',
   },
-};
+});
 
-export const Initials: Story = {
+export const Initials = meta.story({
   render: Template,
   args: {
     initials: 'JS',
   },
-};
+});
 
-export const WithBadge: Story = {
+export const WithBadge = meta.story({
   render: (args: Args) =>
     html`<bq-avatar
       alt-text=${args['alt-text']}
@@ -69,10 +65,12 @@ export const WithBadge: Story = {
       shape=${args.shape}
       size=${args.size}
     >
-      <bq-badge slot="badge" text-color="#fff">${args['badge-content']}</bq-badge>
+      <bq-badge slot="badge" text-color="#fff"
+        >${args['badge-content']}</bq-badge
+      >
     </bq-avatar>`,
   args: {
     image:
       'https://images.unsplash.com/photo-1524593689594-aae2f26b75ab?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=1000&q=80',
   },
-};
+});

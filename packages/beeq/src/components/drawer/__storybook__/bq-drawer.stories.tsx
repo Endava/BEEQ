@@ -1,30 +1,28 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { fn } from 'storybook/test';
 
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import { DRAWER_POSITIONS } from '../bq-drawer.types';
 import mdx from './bq-drawer.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-drawer');
+
+const meta = preview.meta({
   title: 'Components/Drawer',
   component: 'bq-drawer',
   parameters: {
+    controls: { ...controls, exclude: ['placement'] },
     docs: {
       page: mdx,
     },
   },
   argTypes: {
-    'enable-backdrop': { control: 'boolean' },
-    'close-on-click-outside': { control: 'boolean' },
-    'close-on-esc': { control: 'boolean' },
-    open: { control: 'boolean' },
+    ...argTypes,
     position: { control: 'inline-radio', options: [...DRAWER_POSITIONS] },
-    // Not part of the component API
-    noFooter: { control: 'boolean', table: { disable: true } },
-    customFooterDivider: { control: 'boolean', table: { disable: true } },
-    customCloseIcon: { control: 'text', table: { disable: true } },
   },
   args: {
     open: false,
@@ -38,10 +36,7 @@ const meta: Meta = {
     bqAfterOpen: fn(),
     bqAfterClose: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => {
   const handleOpenDrawer = async () => {
@@ -51,13 +46,17 @@ const Template = (args: Args) => {
 
   const customFooterDivider = args.customFooterDivider
     ? html`
-        <bq-divider slot="footer-divider" stroke-color="stroke--primary" stroke-thickness="1"></bq-divider>
+        <bq-divider
+          slot="footer-divider"
+          stroke-color="stroke--primary"
+          stroke-thickness="1"
+        ></bq-divider>
       `
     : nothing;
 
   return html`
     <style>
-      .bq-story-drawer div[slot='title'] {
+      .bq-story-drawer div[slot="title"] {
         display: flex;
         align-items: center;
         gap: var(--bq-spacing-xs);
@@ -75,12 +74,12 @@ const Template = (args: Args) => {
         block-size: 100%;
       }
 
-      .bq-story-drawer bq-divider[slot='footer-divider'] {
+      .bq-story-drawer bq-divider[slot="footer-divider"] {
         display: block;
         margin-block-end: var(--bq-spacing-m);
       }
 
-      .bq-story-drawer div[slot='footer'] {
+      .bq-story-drawer div[slot="footer"] {
         display: flex;
         flex: 1 1 0%;
         justify-content: center;
@@ -102,19 +101,26 @@ const Template = (args: Args) => {
     >
       ${ifDefined(args.customCloseIcon) ? unsafeHTML(args.customCloseIcon) : nothing}
       <div slot="title">
-        <bq-icon name="user-circle" weight="bold" role="img" title="Info"></bq-icon>
+        <bq-icon
+          name="user-circle"
+          weight="bold"
+          role="img"
+          title="Info"
+        ></bq-icon>
         Title
       </div>
-      <div class="bq-story-drawer__content">
-        Slot
-      </div>
+      <div class="bq-story-drawer__content">Slot</div>
       ${
         !args.noFooter
           ? html`
             ${customFooterDivider}
             <div slot="footer">
-              <bq-button appearance="primary" block size="small"> Button </bq-button>
-              <bq-button appearance="link" block size="small"> Button </bq-button>
+              <bq-button appearance="primary" block size="small">
+                Button
+              </bq-button>
+              <bq-button appearance="link" block size="small">
+                Button
+              </bq-button>
             </div>
           `
           : nothing
@@ -123,41 +129,41 @@ const Template = (args: Args) => {
   `;
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
-};
+});
 
-export const NoFooter: Story = {
+export const NoFooter = meta.story({
   render: Template,
   args: {
     noFooter: true,
   },
-};
+});
 
-export const Position: Story = {
+export const Position = meta.story({
   render: Template,
   args: {
     open: false,
     position: 'start',
   },
-};
+});
 
-export const WithBackdrop: Story = {
+export const WithBackdrop = meta.story({
   render: Template,
   args: {
     'enable-backdrop': true,
   },
-};
+});
 
-export const WithCustomFooterDivider: Story = {
+export const WithCustomFooterDivider = meta.story({
   render: Template,
   args: {
     'enable-backdrop': true,
     customFooterDivider: true,
   },
-};
+});
 
-export const WithCustomCloseIcon: Story = {
+export const WithCustomCloseIcon = meta.story({
   render: Template,
   args: {
     'enable-backdrop': true,
@@ -170,4 +176,4 @@ export const WithCustomCloseIcon: Story = {
       ></bq-icon>
     `,
   },
-};
+});

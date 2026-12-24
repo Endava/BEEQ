@@ -1,47 +1,42 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html } from 'lit-html';
+import { ifDefined } from 'lit-html/directives/if-defined.js';
 
-import { TAB_ORIENTATION, TAB_PLACEMENT, TAB_SIZE } from '../bq-tab.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-tab.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-tab');
+
+const meta = preview.type<{ args: { text?: string } }>().meta({
   title: 'Components/Tabs/Tab',
   component: 'bq-tab',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
-  argTypes: {
-    active: { control: 'boolean' },
-    disabled: { control: 'boolean' },
-    size: { control: 'select', options: [...TAB_SIZE] },
-    orientation: { control: 'select', options: [...TAB_ORIENTATION] },
-    position: { control: 'select', options: [...TAB_PLACEMENT] },
-    // Not part of the component
-    text: { control: 'text', table: { disable: true } },
-  },
+  argTypes,
   args: {
     text: 'Tab',
     active: false,
     disabled: false,
-    divider: false,
     size: 'medium',
     orientation: 'horizontal',
-    position: 'start',
+    placement: 'start',
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => {
   return html`
     <bq-tab
       .size=${args.size}
       .orientation=${args.orientation}
-      .position=${args.position}
-      ${args.active}
+      .placement=${args.placement}
+      controls=${ifDefined(args.controls)}
+      tab-id=${ifDefined(args['tab-id'])}
+      ?active=${args.active}
       ?disabled=${args.disabled}
     >
       ${args.text}
@@ -49,16 +44,18 @@ const Template = (args: Args) => {
   `;
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
-};
+});
 
-export const Icon: Story = {
+export const Icon = meta.story({
   render: (args: Args) => html`
     <bq-tab
       .size=${args.size}
       .orientation=${args.orientation}
-      .position=${args.position}
+      .placement=${args.placement}
+      controls=${ifDefined(args.controls)}
+      tab-id=${ifDefined(args['tab-id'])}
       ?active=${args.active}
       ?disabled=${args.disabled}
     >
@@ -66,4 +63,4 @@ export const Icon: Story = {
       ${args.text}
     </bq-tab>
   `,
-};
+});

@@ -1,67 +1,66 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html } from 'lit-html';
 
-import { STATUS_TYPE } from '../bq-status.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-status.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-status');
+
+const meta = preview.meta({
   title: 'Components/Status',
   component: 'bq-status',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
-  argTypes: {
-    type: { control: 'select', options: [...STATUS_TYPE] },
-    // This control is not part of the component
-    label: { control: 'text', table: { disable: true } },
-  },
+  argTypes,
   args: {
     type: 'neutral',
   },
-};
-export default meta;
+});
 
-type Story = StoryObj;
+const Template = (args: Args) => html`
+  <bq-status type=${args.type}>${args.label}</bq-status>
+`;
 
-const Template = (args: Args) => html` <bq-status type=${args.type}>${args.label}</bq-status> `;
-
-export const Alert: Story = {
+export const Alert = meta.story({
   render: Template,
   args: {
     label: 'Alert status',
     type: 'alert',
   },
-};
+});
 
-export const Danger: Story = {
+export const Danger = meta.story({
   render: Template,
   args: {
     label: 'Danger status',
     type: 'danger',
   },
-};
+});
 
-export const Info: Story = {
+export const Info = meta.story({
   render: Template,
   args: {
     label: 'Information status',
     type: 'info',
   },
-};
+});
 
-export const Neutral: Story = {
+export const Neutral = meta.story({
   render: Template,
   args: {
     label: 'Neutral status',
   },
-};
+});
 
-export const Success: Story = {
+export const Success = meta.story({
   render: Template,
   args: {
     label: 'Success status',
     type: 'success',
   },
-};
+});

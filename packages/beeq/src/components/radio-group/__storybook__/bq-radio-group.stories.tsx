@@ -1,37 +1,31 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { fn } from 'storybook/test';
 
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import { RADIO_GROUP_ORIENTATION } from '../bq-radio-group.types';
 import mdx from './bq-radio-group.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-radio-group');
+
+const meta = preview.type<{ args: { radioItems?: string } }>().meta({
   title: 'Components/Radio Group',
   component: 'bq-radio-group',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
   argTypes: {
-    'background-on-hover': { control: 'boolean' },
-    'debounce-time': { control: 'number' },
-    disabled: { control: 'boolean' },
-    fieldset: { control: 'boolean' },
-    name: { control: 'text' },
-    orientation: { control: 'inline-radio', options: [...RADIO_GROUP_ORIENTATION] },
-    required: { control: 'boolean' },
-    'required-validation-message': { control: 'text' },
-    value: { control: 'text' },
-    // These events comes from the radio element children, not the radio group
-    bqFocus: { table: { disable: true } },
-    bqBlur: { table: { disable: true } },
-    bqClick: { table: { disable: true } },
-    // Not part of the component
-    label: { control: 'text', table: { disable: true } },
-    children: { control: 'text', table: { disable: true } },
+    ...argTypes,
+    orientation: {
+      control: 'inline-radio',
+      options: [...RADIO_GROUP_ORIENTATION],
+    },
   },
   args: {
     'background-on-hover': false,
@@ -44,7 +38,7 @@ const meta: Meta = {
     'required-validation-message': undefined,
     value: undefined,
     // Not part of the component
-    children: `
+    radioItems: `
       <bq-radio value="option1"> Radio option 1 </bq-radio>
       <bq-radio value="option2"> Radio option 2 </bq-radio>
       <bq-radio value="option3"> Radio option 3 </bq-radio>
@@ -55,10 +49,7 @@ const meta: Meta = {
     bqBlur: fn(),
     bqClick: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
   <bq-radio-group
@@ -78,57 +69,56 @@ const Template = (args: Args) => html`
   >
     ${args.label ? html`${unsafeHTML(args.label)}` : nothing}
     <!-- Radio children -->
-    ${args.children ? html`${unsafeHTML(args.children)}` : nothing}
+    ${args.radioItems ? html`${unsafeHTML(args.radioItems)}` : nothing}
   </bq-radio-group>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: Template,
   args: {
     disabled: true,
   },
-};
+});
 
-export const InitialValue: Story = {
+export const InitialValue = meta.story({
   render: Template,
   args: {
     value: 'option2',
   },
-};
+});
 
-export const Horizontal = {
+export const Horizontal = meta.story({
   render: Template,
   args: {
     orientation: 'horizontal',
   },
-};
+});
 
-export const Label: Story = {
+export const Label = meta.story({
   render: Template,
   args: {
     label: '<span slot="label">Radio group label</span>',
   },
-};
+});
 
-export const Fieldset = {
+export const Fieldset = meta.story({
   render: Template,
   args: {
     fieldset: true,
     label: '<span slot="label">Radio group label</span>',
   },
-};
+});
 
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: (args: Args) => {
     const handleFormSubmit = (ev: Event) => {
       ev.preventDefault();
       const form = ev.target as HTMLFormElement;
       const formData = new FormData(form);
-      // @ts-expect-error - FormData is not iterable
       const formValues = Object.fromEntries(formData.entries());
 
       const codeElement = document.getElementById('form-data');
@@ -163,7 +153,7 @@ export const WithForm: Story = {
           row-gap: var(--bq-spacing-m);
         }
 
-        .bq-story-radio-group label[slot='label'] {
+        .bq-story-radio-group label[slot="label"] {
           display: flex;
           flex-grow: 1;
           align-items: center;
@@ -189,13 +179,22 @@ export const WithForm: Story = {
           border-radius: var(--bq-radius--s);
         }
       </style>
-      <link rel="stylesheet" href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css" />
+      <link
+        rel="stylesheet"
+        href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css"
+      />
 
       <div class="bq-story-radio-group">
         <bq-card>
           <h4>Marketing consent</h4>
           <form @submit=${handleFormSubmit} method="post">
-            <bq-input name="email" value="brad.beckett202@dontsp.am" type="email" autocomplete="organization" required>
+            <bq-input
+              name="email"
+              value="brad.beckett202@dontsp.am"
+              type="email"
+              autocomplete="organization"
+              required
+            >
               <label slot="label">Email address</label>
             </bq-input>
             <!-- Radio group -->
@@ -224,15 +223,17 @@ export const WithForm: Story = {
       </div>
 
       <script type="module">
-        import hljs from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js';
-        import javascript from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js';
+        import hljs from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js";
+        import javascript from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js";
 
-        hljs.registerLanguage('javascript', javascript);
+        hljs.registerLanguage("javascript", javascript);
         hljs.highlightAll();
 
-        document.querySelectorAll('div.language-javascript').forEach((block) => {
-          hljs.highlightElement(block);
-        });
+        document
+          .querySelectorAll("div.language-javascript")
+          .forEach((block) => {
+            hljs.highlightElement(block);
+          });
       </script>
     `;
   },
@@ -242,10 +243,10 @@ export const WithForm: Story = {
     required: true,
     'required-validation-message': 'Please, select if you would like to receive marketing emails or not',
     value: undefined,
-    children: `
+    radioItems: `
       <bq-radio value="yes">Yes</bq-radio>
       <bq-radio value="no">No</bq-radio>
     `,
     label: '<span slot="label">I would like to receive marketing emails</span>',
   },
-};
+});

@@ -1,32 +1,33 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { classMap } from 'lit/directives/class-map.js';
 import { html } from 'lit-html';
 import { fn } from 'storybook/test';
 
-import { TAB_ORIENTATION, TAB_PLACEMENT, TAB_SIZE } from '../../tab/bq-tab.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-tab-group.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-tab-group');
+
+interface TabGroupStoryArgs {
+  tabs?: { id: number; label: string; disabled?: boolean }[];
+  icons?: string[];
+}
+
+const meta = preview.type<{ args: TabGroupStoryArgs }>().meta({
   title: 'Components/Tabs',
   component: 'bq-tab-group',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
-  argTypes: {
-    size: { control: 'select', options: [...TAB_SIZE] },
-    orientation: { control: 'select', options: [...TAB_ORIENTATION] },
-    placement: { control: 'select', options: [...TAB_PLACEMENT] },
-    'disable-divider': { control: 'boolean' },
-    tabs: { control: 'text', table: { disable: true } },
-    icons: { control: 'text', table: { disable: true } },
-    // Event handlers
-    bqFocus: { table: { disable: true } },
-    bqBlur: { table: { disable: true } },
-  },
+  argTypes,
   args: {
     size: 'medium',
+    'debounce-time': 0,
+    value: '5',
     orientation: 'horizontal',
     placement: 'start',
     'disable-divider': false,
@@ -46,10 +47,7 @@ const meta: Meta = {
     bqFocus: fn(),
     bqBlur: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => {
   return html`
@@ -92,8 +90,11 @@ const Template = (args: Args) => {
       })}
     >
       <bq-tab-group
-        class=${classMap({ 'bq-story-tab-group__tabs--horizontal': args.orientation !== 'vertical' })}
-        value="5"
+        class=${classMap({
+          'bq-story-tab-group__tabs--horizontal': args.orientation !== 'vertical',
+        })}
+        value=${args.value}
+        debounce-time=${args['debounce-time']}
         .size=${args.size}
         .orientation=${args.orientation}
         .placement=${args.placement}
@@ -108,7 +109,10 @@ const Template = (args: Args) => {
               ${tab.label}
               ${
                 args.icons
-                  ? html`<bq-icon name="${args.icons[index % args.icons.length]}" slot="icon"></bq-icon>`
+                  ? html`<bq-icon
+                    name="${args.icons[index % args.icons.length]}"
+                    slot="icon"
+                  ></bq-icon>`
                   : null
               }
             </bq-tab>
@@ -122,18 +126,18 @@ const Template = (args: Args) => {
   `;
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   render: Template,
   args: {
     orientation: 'vertical',
   },
-};
+});
 
-export const Icon: Story = {
+export const Icon = meta.story({
   render: Template,
   args: {
     icons: [
@@ -147,4 +151,4 @@ export const Icon: Story = {
       'android-logo',
     ],
   },
-};
+});

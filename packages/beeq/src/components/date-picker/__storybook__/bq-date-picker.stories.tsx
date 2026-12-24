@@ -1,84 +1,42 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { createRef, ref } from 'lit-html/directives/ref.js';
 import { fn } from 'storybook/test';
 
-import { INPUT_VALIDATION } from '../../input/bq-input.types';
-import { CALENDAR_VIEW, DATE_PICKER_TYPE, DATE_PRECISION } from '../bq-date-picker.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-date-picker.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-date-picker');
+
+interface DatePickerStoryArgs {
+  customDisallowedDate?: string;
+  hasLabelTooltip?: boolean;
+  noLabel?: boolean;
+  optionalLabel?: boolean;
+  showPrefix?: boolean;
+  showSuffix?: boolean;
+}
+
+const meta = preview.type<{ args: DatePickerStoryArgs }>().meta({
   title: 'Components/Date picker',
   component: 'bq-date-picker',
   parameters: {
+    controls: { ...controls, exclude: ['placeholder', 'isDateDisallowed'] },
     docs: {
       page: mdx,
     },
   },
   argTypes: {
-    autofocus: { control: 'boolean' },
-    'clear-button-label': { control: 'text' },
-    'disable-clear': { control: 'boolean' },
-    disabled: { control: 'boolean' },
-    distance: { control: 'number' },
+    ...argTypes,
     'first-day-of-week': { control: 'number' },
-    form: { control: 'text' },
-    'form-validation-message': { control: 'text' },
     formatOptions: { control: 'object' },
-    'initial-view': { control: 'select', options: [...CALENDAR_VIEW] },
-    isDateDisallowed: {
-      control: false,
-      description: 'Predicate that marks specific dates as unselectable.',
-      table: {
-        type: {
-          summary: '(date: Date) => boolean',
-        },
-      },
-    },
     locale: { control: 'text' },
-    max: { control: 'text' },
-    min: { control: 'text' },
-    months: { control: 'number' },
-    'months-per-view': { control: 'select', options: ['single', 'months'] },
-    name: { control: 'text' },
-    open: { control: 'boolean' },
-    'panel-height': { control: 'text' },
-    precision: { control: 'select', options: [...DATE_PRECISION] },
-    placement: {
-      control: 'select',
-      options: [
-        'top',
-        'top-start',
-        'top-end',
-        'bottom',
-        'bottom-start',
-        'bottom-end',
-        'right',
-        'right-start',
-        'right-end',
-        'left',
-        'left-start',
-        'left-end',
-      ],
-    },
-    required: { control: 'boolean' },
-    'show-outside-days': { control: 'boolean' },
-    skidding: { control: 'number' },
-    strategy: { control: 'select', options: ['fixed', 'absolute'] },
-    type: { control: 'select', options: [...DATE_PICKER_TYPE] },
-    'validation-status': { control: 'select', options: [...INPUT_VALIDATION] },
-    value: { control: 'text' },
-    // Not part of the public API — hidden from docs table
-    customDisallowedDate: { control: 'text', table: { disable: true } },
-    hasLabelTooltip: { control: 'boolean', table: { disable: true } },
-    noLabel: { control: 'boolean', table: { disable: true } },
-    optionalLabel: { control: 'boolean', table: { disable: true } },
-    prefix: { control: 'boolean', table: { disable: true } },
-    suffix: { control: 'boolean', table: { disable: true } },
   },
   args: {
     autofocus: false,
+    'calendar-button-label': 'Open calendar',
     'clear-button-label': 'Clear value',
     'disable-clear': false,
     disabled: false,
@@ -112,8 +70,8 @@ const meta: Meta = {
     hasLabelTooltip: false,
     noLabel: false,
     optionalLabel: false,
-    prefix: false,
-    suffix: false,
+    showPrefix: false,
+    showSuffix: false,
     // Events
     bqBlur: fn(),
     bqChange: fn(),
@@ -121,10 +79,7 @@ const meta: Meta = {
     bqFocus: fn(),
     bqViewChange: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => {
   const tooltipTemplate = args.hasLabelTooltip
@@ -178,7 +133,7 @@ const Template = (args: Args) => {
         flex-grow: 1;
         align-items: center;
       }
-      .bq-story-date-picker div[slot='label'] {
+      .bq-story-date-picker div[slot="label"] {
         display: flex;
         flex: 1 1 0%;
       }
@@ -190,6 +145,7 @@ const Template = (args: Args) => {
     <bq-date-picker
       class="bq-story-date-picker"
       ?autofocus=${args.autofocus}
+      calendar-button-label=${ifDefined(args['calendar-button-label'])}
       clear-button-label=${ifDefined(args['clear-button-label'])}
       ?disable-clear=${args['disable-clear']}
       ?disabled=${args.disabled}
@@ -224,22 +180,22 @@ const Template = (args: Args) => {
       @bqViewChange=${args.bqViewChange}
     >
       ${!args.noLabel ? label : nothing}
-      ${args.prefix ? html`<bq-icon name="user-circle" slot="prefix"></bq-icon>` : nothing}
-      ${args.suffix ? html`<bq-icon name="arrow-down" slot="suffix"></bq-icon>` : nothing}
+      ${args.showPrefix ? html`<bq-icon name="user-circle" slot="prefix"></bq-icon>` : nothing}
+      ${args.showSuffix ? html`<bq-icon name="arrow-down" slot="suffix"></bq-icon>` : nothing}
     </bq-date-picker>
   `;
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
-};
+});
 
-export const Open: Story = {
+export const Open = meta.story({
   render: Template,
   args: { open: true },
-};
+});
 
-export const ScrollableDialog: Story = {
+export const ScrollableDialog = meta.story({
   name: 'Focus outline in a scrollable dialog',
   render: (args) => {
     const dialog = createRef<HTMLBqDialogElement>();
@@ -258,33 +214,53 @@ export const ScrollableDialog: Story = {
       <bq-dialog class="bq-story-date-picker-dialog" ${ref(dialog)}>
         <h5 class="bold" slot="title">Date picker focus outline</h5>
         <div class="bq-story-date-picker-dialog__intro">
-          <p>Scroll to the bottom, then focus or open the date picker. Check that its outline is visible on every side.</p>
+          <p>
+            Scroll to the bottom, then focus or open the date picker. Check that
+            its outline is visible on every side.
+          </p>
         </div>
-        ${Template({ ...args, name: 'dialog-date', value: '2026-05-15', placement: 'top-end' })}
-        <bq-button slot="footer" @bqClick=${() => dialog.value?.hide()}>Close</bq-button>
+        ${Template({
+          ...args,
+          name: 'dialog-date',
+          value: '2026-05-15',
+          placement: 'top-end',
+        })}
+        <bq-button slot="footer" @bqClick=${() => dialog.value?.hide()}
+          >Close</bq-button
+        >
       </bq-dialog>
     `;
   },
-};
+});
 
 /* ------------------------------ Selection types ---------------------------- */
 
-export const SingleDate: Story = {
+export const SingleDate = meta.story({
   render: Template,
   args: { open: true, type: 'single', value: '2026-05-15' },
-};
+});
 
-export const Range: Story = {
+export const Range = meta.story({
   render: Template,
-  args: { open: true, type: 'range', months: 2, value: '2026-05-15/2026-06-10' },
-};
+  args: {
+    open: true,
+    type: 'range',
+    months: 2,
+    value: '2026-05-15/2026-06-10',
+  },
+});
 
-export const Multi: Story = {
+export const Multi = meta.story({
   render: Template,
-  args: { open: true, type: 'multi', months: 2, value: '2026-05-05 2026-05-15 2026-05-25 2026-06-08' },
-};
+  args: {
+    open: true,
+    type: 'multi',
+    months: 2,
+    value: '2026-05-05 2026-05-15 2026-05-25 2026-06-08',
+  },
+});
 
-export const InitialValue: Story = {
+export const InitialValue = meta.story({
   render: (args) => html`
     <style>
       .bq-story-date-picker-grid {
@@ -307,7 +283,12 @@ export const InitialValue: Story = {
       <!-- Default (single) -->
       <div>
         <p>Default date picker</p>
-        ${Template({ ...args, value: '2026-05-25', name: 'bq-date-picker-default', noLabel: true })}
+        ${Template({
+          ...args,
+          value: '2026-05-25',
+          name: 'bq-date-picker-default',
+          noLabel: true,
+        })}
       </div>
       <!-- Range -->
       <div>
@@ -335,17 +316,22 @@ export const InitialValue: Story = {
       </div>
     </div>
   `,
-};
+});
 
 /* ------------------------------- Constraints ------------------------------- */
 
-export const MinMax: Story = {
+export const MinMax = meta.story({
   name: 'Min and Max allowed dates',
   render: Template,
-  args: { open: true, min: '2026-05-01', max: '2026-05-31', value: '2026-05-15' },
-};
+  args: {
+    open: true,
+    min: '2026-05-01',
+    max: '2026-05-31',
+    value: '2026-05-15',
+  },
+});
 
-export const DisallowedDates: Story = {
+export const DisallowedDates = meta.story({
   name: 'Disallowed dates',
   render: Template,
   args: {
@@ -356,30 +342,30 @@ export const DisallowedDates: Story = {
     },
     value: '2026-05-10',
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: Template,
   args: { disabled: true, value: '2026-06-20' },
-};
+});
 
 /* ---------------------------------- Views ---------------------------------- */
 
-export const InitialMonthView: Story = {
+export const InitialMonthView = meta.story({
   name: 'Initial view: months',
   render: Template,
   args: { open: true, 'initial-view': 'months' },
-};
+});
 
-export const InitialYearView: Story = {
+export const InitialYearView = meta.story({
   name: 'Initial view: years',
   render: Template,
   args: { open: true, 'initial-view': 'years' },
-};
+});
 
 /* --------------------------------- Precision -------------------------------- */
 
-export const MonthPrecision: Story = {
+export const MonthPrecision = meta.story({
   name: 'Precision: month',
   render: Template,
   args: {
@@ -389,9 +375,9 @@ export const MonthPrecision: Story = {
     // Let the component pick its precision default ({ month: 'long', year: 'numeric' })
     formatOptions: undefined,
   },
-};
+});
 
-export const YearPrecision: Story = {
+export const YearPrecision = meta.story({
   name: 'Precision: year',
   render: Template,
   args: {
@@ -400,9 +386,9 @@ export const YearPrecision: Story = {
     value: '2026',
     formatOptions: undefined,
   },
-};
+});
 
-export const MonthPrecisionRange: Story = {
+export const MonthPrecisionRange = meta.story({
   name: 'Precision: month + range',
   render: Template,
   args: {
@@ -412,9 +398,9 @@ export const MonthPrecisionRange: Story = {
     value: '2026-03/2026-08',
     formatOptions: undefined,
   },
-};
+});
 
-export const MonthPrecisionMulti: Story = {
+export const MonthPrecisionMulti = meta.story({
   name: 'Precision: month + multi',
   render: Template,
   args: {
@@ -424,9 +410,9 @@ export const MonthPrecisionMulti: Story = {
     value: '2026-01 2026-03 2026-05 2026-07 2026-10 2026-12',
     formatOptions: undefined,
   },
-};
+});
 
-export const YearPrecisionMulti: Story = {
+export const YearPrecisionMulti = meta.story({
   name: 'Precision: year + multi',
   render: Template,
   args: {
@@ -436,11 +422,11 @@ export const YearPrecisionMulti: Story = {
     value: '2020 2022 2025 2027 2030',
     formatOptions: undefined,
   },
-};
+});
 
 /* ------------------------- Localization & formatting ----------------------- */
 
-export const Localized: Story = {
+export const Localized = meta.story({
   render: (args) => html`
     <style>
       .bq-story-date-picker-grid {
@@ -462,21 +448,39 @@ export const Localized: Story = {
     <div class="bq-story-date-picker-grid">
       <div>
         <p>German (de-DE)</p>
-        ${Template({ ...args, locale: 'de-DE', 'first-day-of-week': 1, value: '2026-05-15', noLabel: true })}
+        ${Template({
+          ...args,
+          locale: 'de-DE',
+          'first-day-of-week': 1,
+          value: '2026-05-15',
+          noLabel: true,
+        })}
       </div>
       <div>
         <p>Japanese (ja-JP)</p>
-        ${Template({ ...args, locale: 'ja-JP', 'first-day-of-week': 0, value: '2026-05-15', noLabel: true })}
+        ${Template({
+          ...args,
+          locale: 'ja-JP',
+          'first-day-of-week': 0,
+          value: '2026-05-15',
+          noLabel: true,
+        })}
       </div>
       <div>
         <p>French (fr-FR)</p>
-        ${Template({ ...args, locale: 'fr-FR', 'first-day-of-week': 1, value: '2026-05-15', noLabel: true })}
+        ${Template({
+          ...args,
+          locale: 'fr-FR',
+          'first-day-of-week': 1,
+          value: '2026-05-15',
+          noLabel: true,
+        })}
       </div>
     </div>
   `,
-};
+});
 
-export const FormatOptions: Story = {
+export const FormatOptions = meta.story({
   name: 'Custom display format',
   render: (args) => html`
     <style>
@@ -498,7 +502,10 @@ export const FormatOptions: Story = {
     </style>
     <div class="bq-story-date-picker-format-options">
       <div>
-        <p>Numeric &mdash; <code>{ day: '2-digit', month: '2-digit', year: 'numeric' }</code></p>
+        <p>
+          Numeric &mdash;
+          <code>{ day: '2-digit', month: '2-digit', year: 'numeric' }</code>
+        </p>
         ${Template({
           ...args,
           value: '2026-05-15',
@@ -508,7 +515,10 @@ export const FormatOptions: Story = {
         })}
       </div>
       <div>
-        <p>Long month &mdash; <code>{ day: 'numeric', month: 'long', year: 'numeric' }</code></p>
+        <p>
+          Long month &mdash;
+          <code>{ day: 'numeric', month: 'long', year: 'numeric' }</code>
+        </p>
         ${Template({
           ...args,
           value: '2026-05-15',
@@ -528,42 +538,53 @@ export const FormatOptions: Story = {
         })}
       </div>
       <div>
-        <p>Weekday + short month &mdash; <code>{ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }</code></p>
+        <p>
+          Weekday + short month &mdash;
+          <code
+            >{ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+            }</code
+          >
+        </p>
         ${Template({
           ...args,
           value: '2026-05-15',
           name: 'bq-date-picker-fmt-weekday',
-          formatOptions: { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' },
+          formatOptions: {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+          },
           noLabel: true,
         })}
       </div>
     </div>
   `,
-};
+});
 
-export const RTL: Story = {
+export const RTL = meta.story({
   render: (args) => html`<div dir="rtl">${Template(args)}</div>`,
   args: { open: true, locale: 'ar-EG', value: '2026-05-15' },
-};
+});
 
 /* ------------------------------ Label variants ----------------------------- */
 
-export const Optional: Story = {
+export const Optional = meta.story({
   name: 'Label with "Optional"',
   render: Template,
   args: { optionalLabel: true, value: '2026-10-10' },
-};
+});
 
-export const Tooltip: Story = {
+export const Tooltip = meta.story({
   name: 'Label with "Info tooltip"',
   render: Template,
   args: { hasLabelTooltip: true, value: '2026-09-11' },
   parameters: { layout: 'centered' },
-};
+});
 
 /* -------------------------------- Validation ------------------------------- */
 
-export const ValidationStatus: Story = {
+export const ValidationStatus = meta.story({
   name: 'Validation',
   render: (args) => html`
     <style>
@@ -616,11 +637,11 @@ export const ValidationStatus: Story = {
       </div>
     </div>
   `,
-};
+});
 
 /* ---------------------------- Form integration ----------------------------- */
 
-export const WithForm: Story = {
+export const WithForm = meta.story({
   name: 'Form integration',
   render: () => {
     const handleFormSubmit = (ev: Event) => {
@@ -650,7 +671,7 @@ export const WithForm: Story = {
           flex-direction: column;
           row-gap: var(--bq-spacing-m);
         }
-        .bq-story-date-picker-form label[slot='label'] {
+        .bq-story-date-picker-form label[slot="label"] {
           display: flex;
           flex-grow: 1;
           align-items: center;
@@ -687,17 +708,30 @@ export const WithForm: Story = {
           }
         }
       </style>
-      <link rel="stylesheet" href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css" />
+      <link
+        rel="stylesheet"
+        href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css"
+      />
 
       <div class="bq-story-date-picker-form">
         <bq-card>
           <h4>Travel information</h4>
           <form @submit=${handleFormSubmit}>
-            <bq-input name="fullName" value="Brad Bernie Beckett" autocomplete="name" required>
+            <bq-input
+              name="fullName"
+              value="Brad Bernie Beckett"
+              autocomplete="name"
+              required
+            >
               <label slot="label">Full Name</label>
             </bq-input>
             <div class="bq-story-date-picker-form__row">
-              <bq-input name="passportNumber" value="052763786" autocomplete="bday-year" required>
+              <bq-input
+                name="passportNumber"
+                value="052763786"
+                autocomplete="bday-year"
+                required
+              >
                 <label slot="label">Passport number</label>
               </bq-input>
               <bq-date-picker
@@ -743,16 +777,18 @@ export const WithForm: Story = {
       </div>
 
       <script type="module">
-        import hljs from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js';
-        import javascript from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js';
+        import hljs from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js";
+        import javascript from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js";
 
-        hljs.registerLanguage('javascript', javascript);
+        hljs.registerLanguage("javascript", javascript);
         hljs.highlightAll();
 
-        document.querySelectorAll('div.language-javascript').forEach((block) => {
-          hljs.highlightElement(block);
-        });
+        document
+          .querySelectorAll("div.language-javascript")
+          .forEach((block) => {
+            hljs.highlightElement(block);
+          });
       </script>
     `;
   },
-};
+});

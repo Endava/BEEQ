@@ -1,29 +1,24 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { fn } from 'storybook/test';
 
-import { ALERT_BORDER_RADIUS, ALERT_TYPE } from '../bq-alert.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-alert.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-alert');
+
+const meta = preview.meta({
   title: 'Components/Alert',
   component: 'bq-alert',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
-  argTypes: {
-    'auto-dismiss': { control: 'boolean' },
-    'disable-close': { control: 'boolean' },
-    'hide-icon': { control: 'boolean' },
-    border: { control: 'select', options: [...ALERT_BORDER_RADIUS] },
-    sticky: { control: 'boolean' },
-    open: { control: 'boolean' },
-    time: { control: 'number' },
-    type: { control: 'select', options: [...ALERT_TYPE] },
-  },
+  argTypes,
   args: {
     'auto-dismiss': false,
     'disable-close': false,
@@ -39,10 +34,7 @@ const meta: Meta = {
     bqHide: fn(),
     bqAfterHide: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
   <style>
@@ -52,7 +44,7 @@ const Template = (args: Args) => html`
       gap: 1rem;
     }
 
-    .bq-story-alert div[slot='footer'] {
+    .bq-story-alert div[slot="footer"] {
       display: flex;
       gap: var(--bq-spacing-xs);
     }
@@ -71,7 +63,8 @@ const Template = (args: Args) => html`
       @bqHide=${args.bqHide}
       @bqAfterHide=${args.bqAfterHide}
     >
-      ${args.type === 'default' ? html`<bq-icon name="star" slot="icon"></bq-icon>` : nothing} Title
+      ${args.type === 'default' ? html`<bq-icon name="star" slot="icon"></bq-icon>` : nothing}
+      Title
     </bq-alert>
 
     <bq-alert
@@ -87,7 +80,8 @@ const Template = (args: Args) => html`
       @bqHide=${args.bqHide}
       @bqAfterHide=${args.bqAfterHide}
     >
-      ${args.type === 'default' ? html`<bq-icon name="star" slot="icon"></bq-icon>` : nothing} Title
+      ${args.type === 'default' ? html`<bq-icon name="star" slot="icon"></bq-icon>` : nothing}
+      Title
       <span slot="body">
         Description
         <a class="bq-link" href="https://example.com">Link</a>
@@ -107,7 +101,8 @@ const Template = (args: Args) => html`
       @bqHide=${args.bqHide}
       @bqAfterHide=${args.bqAfterHide}
     >
-      ${args.type === 'default' ? html`<bq-icon name="star" slot="icon"></bq-icon>` : nothing} Title
+      ${args.type === 'default' ? html`<bq-icon name="star" slot="icon"></bq-icon>` : nothing}
+      Title
       ${
         !args.sticky
           ? html`
@@ -161,7 +156,8 @@ const TemplateSticky = (args: Args) => html`
     @bqHide=${args.bqHide}
     @bqAfterHide=${args.bqAfterHide}
   >
-    ${args.type === 'default' ? html`<bq-icon name="star" slot="icon"></bq-icon>` : nothing} Title
+    ${args.type === 'default' ? html`<bq-icon name="star" slot="icon"></bq-icon>` : nothing}
+    Title
     <bq-button appearance="link" size="small"> Button </bq-button>
   </bq-alert>
   <main class="bq-story-alert-sticky">
@@ -170,56 +166,56 @@ const TemplateSticky = (args: Args) => html`
   </main>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
   args: {
     open: true,
   },
-};
+});
 
-export const Info: Story = {
+export const Info = meta.story({
   render: Template,
   args: {
     open: true,
     type: 'info',
   },
-};
+});
 
-export const Success: Story = {
+export const Success = meta.story({
   render: Template,
   args: {
     open: true,
     type: 'success',
   },
-};
+});
 
-export const Warning: Story = {
+export const Warning = meta.story({
   render: Template,
   args: {
     open: true,
     type: 'warning',
   },
-};
+});
 
-export const ErrorType: Story = {
+export const ErrorType = meta.story({
   name: 'Error',
   render: Template,
   args: {
     open: true,
     type: 'error',
   },
-};
+});
 
-export const Sticky: Story = {
+export const Sticky = meta.story({
   render: TemplateSticky,
   args: {
     open: true,
     sticky: true,
     type: 'error',
   },
-};
+});
 
-export const WithTrigger: Story = {
+export const WithTrigger = meta.story({
   render: (args: Args) => {
     const handleFormSubmit = async (ev: Event) => {
       ev.preventDefault();
@@ -251,7 +247,7 @@ export const WithTrigger: Story = {
           margin-block-start: 0px;
         }
 
-        .bq-story-alert-form label[slot='label'] {
+        .bq-story-alert-form label[slot="label"] {
           display: flex;
           flex-grow: 1;
           align-items: center;
@@ -264,7 +260,11 @@ export const WithTrigger: Story = {
         }
       </style>
       <bq-card class="bq-story-alert-form">
-        <form id="change-password" @submit=${handleFormSubmit} @reset=${handleFormReset}>
+        <form
+          id="change-password"
+          @submit=${handleFormSubmit}
+          @reset=${handleFormReset}
+        >
           <!-- Alert -->
           <bq-alert
             ?auto-dismiss=${args['auto-dismiss']}
@@ -284,7 +284,10 @@ export const WithTrigger: Story = {
             <span slot="body">
               <ul>
                 <li>Your password must be at least 8 characters</li>
-                <li>Your password must include at least one pro wrestling finishing move</li>
+                <li>
+                  Your password must include at least one pro wrestling
+                  finishing move
+                </li>
               </ul>
             </span>
           </bq-alert>
@@ -305,4 +308,4 @@ export const WithTrigger: Story = {
   args: {
     type: 'error',
   },
-};
+});

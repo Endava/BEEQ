@@ -11,6 +11,7 @@
     "dist",
     "**/dist/**",
     "**/__tests__/**",
+    "**/__storybook__/**",
     "**/*.spec.ts",
     "**/*.spec.tsx",
     "**/*.e2e.ts",

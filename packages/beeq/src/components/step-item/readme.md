@@ -41,11 +41,14 @@ It should be used inside the Steps component.
 
 ## Shadow Parts
 
-| Part            | Description                   |
-| --------------- | ----------------------------- |
-| `"base"`        | The component's base wrapper. |
-| `"description"` | The component's description.  |
-| `"title"`       | The component's title.        |
+| Part                   | Description                   |
+| ---------------------- | ----------------------------- |
+| `"base"`               | The component's base wrapper. |
+| `"description"`        | The component's description.  |
+| `"divider-base"`       |                               |
+| `"divider-dash-end"`   |                               |
+| `"divider-dash-start"` |                               |
+| `"title"`              | The component's title.        |
 
 
 ## Dependencies

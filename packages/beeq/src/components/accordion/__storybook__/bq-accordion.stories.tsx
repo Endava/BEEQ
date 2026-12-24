@@ -1,30 +1,25 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { fn } from 'storybook/test';
 
-import { ACCORDION_APPEARANCE, ACCORDION_SIZE } from '../bq-accordion.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-accordion.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-accordion');
+
+const meta = preview.type<{ args: { header?: string } }>().meta({
   title: 'Components/Accordion',
   component: 'bq-accordion',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
-  argTypes: {
-    appearance: { control: 'select', options: [...ACCORDION_APPEARANCE] },
-    disabled: { control: 'boolean' },
-    expanded: { control: 'boolean' },
-    'no-animation': { control: 'boolean' },
-    rotate: { control: 'boolean' },
-    size: { control: 'select', options: [...ACCORDION_SIZE] },
-    // Not part of the component
-    header: { control: 'text', table: { disable: true } },
-  },
+  argTypes,
   args: {
     appearance: 'filled',
     disabled: false,
@@ -43,10 +38,7 @@ const meta: Meta = {
     bqClose: fn(),
     bqAfterClose: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
   <bq-accordion
@@ -67,8 +59,9 @@ const Template = (args: Args) => html`
     ${ifDefined(args.prefix) ? unsafeHTML(args.prefix) : nothing}
     <span slot="header">${args.header}</span>
     <div>
-      Lorem ipsum dolor sit amet consectetur adipisicing elit. Itaque magnam corporis perferendis, architecto vel ullam
-      officia officiis necessitatibus optio nam soluta labore libero debitis? Delectus enim quaerat laboriosam
+      Lorem ipsum dolor sit amet consectetur adipisicing elit. Itaque magnam
+      corporis perferendis, architecto vel ullam officia officiis necessitatibus
+      optio nam soluta labore libero debitis? Delectus enim quaerat laboriosam
       consequatur ea.
     </div>
     ${ifDefined(args.suffix) ? args.suffix : nothing}
@@ -77,40 +70,34 @@ const Template = (args: Args) => html`
   </bq-accordion>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
-};
+});
 
-export const Expanded: Story = {
+export const Expanded = meta.story({
   render: Template,
   args: {
     expanded: true,
   },
-};
+});
 
-export const Ghost: Story = {
+export const Ghost = meta.story({
   render: Template,
   args: {
     appearance: 'ghost',
     expanded: true,
   },
-};
+});
 
-export const Prefix: Story = {
+export const Prefix = meta.story({
   render: Template,
-  argTypes: {
-    prefix: { control: 'text', table: { disable: true } },
-  },
   args: {
     prefix: `<bq-icon name="heart" slot="prefix"></bq-icon>`,
   },
-};
+});
 
-export const Avatar: Story = {
+export const Avatar = meta.story({
   render: Template,
-  argTypes: {
-    prefix: { control: 'text', table: { disable: true } },
-  },
   args: {
     prefix: `
       <bq-avatar
@@ -120,25 +107,19 @@ export const Avatar: Story = {
       ></bq-avatar>
     `,
   },
-};
+});
 
-export const Suffix: Story = {
+export const Suffix = meta.story({
   render: Template,
-  argTypes: {
-    suffix: { control: 'text', table: { disable: true } },
-  },
   args: {
     suffix: `<bq-icon name="gear" slot="suffix"></bq-icon>`,
   },
-};
+});
 
-export const CustomCollapseExpand: Story = {
+export const CustomCollapseExpand = meta.story({
   render: Template,
-  argTypes: {
-    collapse: { control: 'text', table: { disable: true } },
-  },
   args: {
     collapse: `<bq-icon name="caret-up" slot="expand"></bq-icon>`,
     rotate: true,
   },
-};
+});

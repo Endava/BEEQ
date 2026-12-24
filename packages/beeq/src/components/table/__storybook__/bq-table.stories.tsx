@@ -1,10 +1,11 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html } from 'lit-html';
 import { classMap } from 'lit-html/directives/class-map.js';
 
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-table.mdx';
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Components/Table',
   parameters: {
     docs: {
@@ -16,10 +17,7 @@ const meta: Meta = {
     bordered: { control: 'boolean', table: { disable: true } },
     compact: { control: 'boolean', table: { disable: true } },
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 // Define the data structure
 interface TableData {
@@ -125,7 +123,7 @@ const Template = (args: Args) => {
   return html`
     <style>
       .bq-table {
-        bq-button[appearance='text'] {
+        bq-button[appearance="text"] {
           --bq-button--medium-paddingX: var(--bq-spacing-xs2);
           --bq-button--medium-paddingY: var(--bq-spacing-xs);
         }
@@ -151,7 +149,13 @@ const Template = (args: Args) => {
       }
     </style>
     <div class="bq-table--container bq-story-table">
-      <table class=${classMap({ 'bq-table': true, compact: compact, bordered: bordered })}>
+      <table
+        class=${classMap({
+          'bq-table': true,
+          compact: compact,
+          bordered: bordered,
+        })}
+      >
         <thead>
           <tr>
             <th>User</th>
@@ -170,7 +174,10 @@ const Template = (args: Args) => {
               <tr class=${classMap({ selected: row.id === activeRowId })}>
                 <td>
                   <div>
-                    <bq-avatar initials=${row.user.initials} size="small"></bq-avatar>
+                    <bq-avatar
+                      initials=${row.user.initials}
+                      size="small"
+                    ></bq-avatar>
                     <span>${row.user.name}</span>
                   </div>
                 </td>
@@ -179,7 +186,9 @@ const Template = (args: Args) => {
                   <bq-tag size="xsmall">${row.tag}</bq-tag>
                 </td>
                 <td>
-                  <bq-status type=${row.status.type}>${row.status.label}</bq-status>
+                  <bq-status type=${row.status.type}
+                    >${row.status.label}</bq-status
+                  >
                 </td>
                 <td>${row.amount}</td>
                 <td>
@@ -190,7 +199,10 @@ const Template = (args: Args) => {
                 </td>
                 <td>
                   <div>
-                    <bq-avatar size="xsmall" image=${row.country.flag}></bq-avatar>
+                    <bq-avatar
+                      size="xsmall"
+                      image=${row.country.flag}
+                    ></bq-avatar>
                     <span>${row.country.name}</span>
                   </div>
                 </td>
@@ -220,29 +232,29 @@ const Template = (args: Args) => {
   `;
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
-};
+});
 
-export const ActiveRow: Story = {
+export const ActiveRow = meta.story({
   render: Template,
   args: {
     activeRowId: '2',
   },
-};
+});
 
-export const Bordered: Story = {
+export const Bordered = meta.story({
   render: Template,
   args: {
     activeRowId: '2',
     bordered: true,
   },
-};
+});
 
-export const Compact: Story = {
+export const Compact = meta.story({
   render: Template,
   args: {
     activeRowId: '2',
     compact: true,
   },
-};
+});

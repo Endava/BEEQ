@@ -1,4 +1,5 @@
-import { ArgTypes, Title, Subtitle } from '@storybook/addon-docs';
+import { Title, Subtitle } from '@storybook/addon-docs/blocks';
+import { ManifestTable } from '../../../../.storybook/manifest-table';
 
 <div className="bq-doc__wrapper" data-theme="light">
   <div className="bq-doc__container">
@@ -10,6 +11,6 @@ import { ArgTypes, Title, Subtitle } from '@storybook/addon-docs';
 
     <Title>Properties</Title>
 
-    <ArgTypes of="bq-{{kebabCase name}}" />
+    <ManifestTable tagName="bq-{{kebabCase name}}" />
   </div>
 </div>
