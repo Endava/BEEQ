@@ -338,7 +338,10 @@ describe('bq-switch', () => {
     await waitForStable(root);
     await waitForTransitions(root);
 
-    expect(getSwitchBase(sw)).toHaveClass('is-checked', 'is-reversed', 'has-label');
+    const base = getSwitchBase(sw);
+    expect(base).toHaveClass('is-checked');
+    expect(base).toHaveClass('is-reversed');
+    expect(base).toHaveClass('has-label');
     expect(computedStyle('bq-switch >>> [part="base"]', ['flexDirection']).flexDirection).toBe('row-reverse');
     expect(getComputedStyle(getSwitchDot(sw)).insetInlineStart).toBe('24px');
   });

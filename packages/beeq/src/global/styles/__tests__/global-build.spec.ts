@@ -6,8 +6,8 @@ import { compile } from 'sass';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 const isInLayer = (node: postcss.AnyNode, match: (params: string) => boolean): boolean => {
-  for (let parent: postcss.AnyNode | undefined = node.parent; parent; parent = parent.parent) {
-    if (parent.type === 'atrule' && parent.name === 'layer' && match(parent.params)) return true;
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (parent instanceof postcss.AtRule && parent.name === 'layer' && match(parent.params)) return true;
   }
   return false;
 };
