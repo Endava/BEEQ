@@ -1,24 +1,23 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html } from 'lit-html';
 import { fn } from 'storybook/test';
 
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-side-menu-item.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-side-menu-item');
+
+const meta = preview.type<{ args: { text?: string } }>().meta({
   title: 'Components/Side menu/Side menu item',
   component: 'bq-side-menu-item',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
-  argTypes: {
-    active: { control: 'boolean' },
-    disabled: { control: 'boolean' },
-    collapse: { control: 'boolean' },
-    // Not part of the component
-    text: { control: 'text', table: { disable: true } },
-  },
+  argTypes,
   args: {
     active: false,
     disabled: false,
@@ -30,10 +29,7 @@ const meta: Meta = {
     bqFocus: fn(),
     bqClick: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
   <style>
@@ -56,7 +52,7 @@ const Template = (args: Args) => html`
   </bq-side-menu-item>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
   args: {},
-};
+});

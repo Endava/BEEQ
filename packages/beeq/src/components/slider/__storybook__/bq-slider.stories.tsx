@@ -1,29 +1,25 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { fn } from 'storybook/test';
 
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-slider.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-slider');
+
+const meta = preview.meta({
   title: 'Components/Slider',
   component: 'bq-slider',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
   argTypes: {
-    'debounce-time': { control: 'number' },
-    disabled: { control: 'boolean' },
-    'enable-value-indicator': { control: 'boolean' },
-    'enable-tooltip': { control: 'boolean' },
-    'tooltip-always-visible': { control: 'boolean' },
-    gap: { control: 'number' },
-    max: { control: 'number' },
-    min: { control: 'number' },
-    name: { control: 'text' },
-    step: { control: 'number' },
+    ...argTypes,
     type: { control: 'inline-radio', options: ['single', 'range'] },
     value: { control: 'object' },
   },
@@ -45,10 +41,7 @@ const meta: Meta = {
     bqChange: fn(),
     bqFocus: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
   <style>
@@ -82,7 +75,7 @@ const SliderTemplate = (args: Args) => html`
   </bq-slider>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
   parameters: {
     layout: 'centered',
@@ -90,9 +83,9 @@ export const Default: Story = {
   args: {
     value: 30,
   },
-};
+});
 
-export const Range: Story = {
+export const Range = meta.story({
   render: Template,
   parameters: {
     layout: 'centered',
@@ -101,9 +94,9 @@ export const Range: Story = {
     value: [30, 70],
     type: 'range',
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: Template,
   parameters: {
     layout: 'centered',
@@ -113,9 +106,9 @@ export const Disabled: Story = {
     value: [30, 70],
     type: 'range',
   },
-};
+});
 
-export const ValueIndicator: Story = {
+export const ValueIndicator = meta.story({
   render: Template,
   parameters: {
     layout: 'centered',
@@ -125,9 +118,9 @@ export const ValueIndicator: Story = {
     value: [30, 70],
     type: 'range',
   },
-};
+});
 
-export const MinMaxStep: Story = {
+export const MinMaxStep = meta.story({
   name: 'Min, Max, Step',
   render: Template,
   parameters: {
@@ -140,9 +133,9 @@ export const MinMaxStep: Story = {
     step: 1.25,
     value: 3,
   },
-};
+});
 
-export const Gap: Story = {
+export const Gap = meta.story({
   render: Template,
   parameters: {
     layout: 'centered',
@@ -156,9 +149,9 @@ export const Gap: Story = {
     type: 'range',
     value: [30, 70],
   },
-};
+});
 
-export const DecimalValues: Story = {
+export const DecimalValues = meta.story({
   render: Template,
   parameters: {
     layout: 'centered',
@@ -171,9 +164,9 @@ export const DecimalValues: Story = {
     step: 0.05,
     value: [0.3, 0.7],
   },
-};
+});
 
-export const WithTooltip: Story = {
+export const WithTooltip = meta.story({
   render: Template,
   parameters: {
     layout: 'centered',
@@ -187,9 +180,9 @@ export const WithTooltip: Story = {
     type: 'range',
     value: [30, 70],
   },
-};
+});
 
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: (args: Args) => {
     const handleFormSubmit = (ev: Event) => {
       ev.preventDefault();
@@ -254,7 +247,10 @@ export const WithForm: Story = {
           border-radius: var(--bq-radius--s);
         }
       </style>
-      <link rel="stylesheet" href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css" />
+      <link
+        rel="stylesheet"
+        href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css"
+      />
       <div class="bq-story-slider-form">
         <bq-card class="bq-story-slider-form__fields">
           <h4>Taxi information</h4>
@@ -262,8 +258,15 @@ export const WithForm: Story = {
             <label> Number of seats </label>
             ${SliderTemplate({ ...args, name: 'numSeats', max: 8, value: 3 })}
             <!-- Range  -->
-            <label class="bq-story-slider-form__range-label"> Price range (€) </label>
-            ${SliderTemplate({ ...args, name: 'priceRange', value: [30, 70], type: 'range' })}
+            <label class="bq-story-slider-form__range-label">
+              Price range (€)
+            </label>
+            ${SliderTemplate({
+              ...args,
+              name: 'priceRange',
+              value: [30, 70],
+              type: 'range',
+            })}
             <div class="bq-story-slider-form__actions">
               <bq-button appearance="secondary" type="reset">Cancel</bq-button>
               <bq-button type="submit">Save</bq-button>
@@ -287,15 +290,17 @@ export const WithForm: Story = {
       </div>
 
       <script type="module">
-        import hljs from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js';
-        import javascript from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js';
+        import hljs from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js";
+        import javascript from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js";
 
-        hljs.registerLanguage('javascript', javascript);
+        hljs.registerLanguage("javascript", javascript);
         hljs.highlightAll();
 
-        document.querySelectorAll('div.language-javascript').forEach((block) => {
-          hljs.highlightElement(block);
-        });
+        document
+          .querySelectorAll("div.language-javascript")
+          .forEach((block) => {
+            hljs.highlightElement(block);
+          });
       </script>
     `;
   },
@@ -305,4 +310,4 @@ export const WithForm: Story = {
     min: 0,
     step: 1,
   },
-};
+});

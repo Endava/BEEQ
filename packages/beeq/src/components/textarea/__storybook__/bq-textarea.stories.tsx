@@ -1,43 +1,24 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { fn } from 'storybook/test';
 
-import { INPUT_VALIDATION } from '../../input/bq-input.types';
-import { TEXTAREA_AUTO_CAPITALIZE, TEXTAREA_WRAP } from '../bq-textarea.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-textarea.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-textarea');
+
+const meta = preview.meta({
   title: 'Components/Textarea',
   component: 'bq-textarea',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
-  argTypes: {
-    autocapitalize: { control: 'select', options: [...TEXTAREA_AUTO_CAPITALIZE] },
-    autocomplete: { control: 'text' },
-    autofocus: { control: 'boolean' },
-    'auto-grow': { control: 'boolean' },
-    'debounce-time': { control: 'number' },
-    disabled: { control: 'boolean' },
-    'disable-resize': { control: 'boolean' },
-    form: { control: 'text' },
-    'form-validation-message': { control: 'text' },
-    maxlength: { control: 'number' },
-    name: { control: 'text' },
-    placeholder: { control: 'text' },
-    readonly: { control: 'boolean' },
-    required: { control: 'boolean' },
-    rows: { control: 'number' },
-    spellcheck: { control: 'boolean' },
-    'validation-status': { control: 'select', options: [...INPUT_VALIDATION] },
-    value: { control: 'text' },
-    wrap: { control: 'select', options: [...TEXTAREA_WRAP] },
-    // Not part of the public API, so we don't want to expose it in the docs
-    noHelperText: { control: 'boolean', table: { disable: true } },
-  },
+  argTypes,
   args: {
     autocapitalize: 'off',
     autocomplete: 'off',
@@ -64,14 +45,11 @@ const meta: Meta = {
     bqFocus: fn(),
     bqInput: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
   <style>
-    .bq-story-textarea span[slot='helper-text'] {
+    .bq-story-textarea span[slot="helper-text"] {
       display: flex;
       align-items: center;
       gap: var(--bq-spacing-xs);
@@ -117,28 +95,28 @@ const Template = (args: Args) => html`
   </bq-textarea>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
-};
+});
 
-export const InitialValue: Story = {
+export const InitialValue = meta.story({
   render: Template,
   args: {
     value:
       'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Tempora, nulla. Ab non odio facere enim, voluptatum voluptates quod molestias suscipit fugiat et expedita accusamus quidem nostrum maxime illo recusandae ratione?',
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: Template,
   args: {
     disabled: true,
     value:
       'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Tempora, nulla. Ab non odio facere enim, voluptatum voluptates quod molestias suscipit fugiat et expedita accusamus quidem nostrum maxime illo recusandae ratione?',
   },
-};
+});
 
-export const DisableResize: Story = {
+export const DisableResize = meta.story({
   render: () => html`
     <style>
       .bq-story-textarea-disable-resize {
@@ -163,26 +141,26 @@ export const DisableResize: Story = {
     value:
       'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Tempora, nulla. Ab non odio facere enim, voluptatum voluptates quod molestias suscipit fugiat et expedita accusamus quidem nostrum maxime illo recusandae ratione?',
   },
-};
+});
 
-export const MaxLength: Story = {
+export const MaxLength = meta.story({
   render: Template,
   args: {
     maxlength: 100,
     value: 'Lorem ipsum dolor sit amet consectetur, adipisicing elit.',
   },
-};
+});
 
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
   render: Template,
   args: {
     readonly: true,
     value:
       'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Tempora, nulla. Ab non odio facere enim, voluptatum voluptates quod molestias suscipit fugiat et expedita accusamus quidem nostrum maxime illo recusandae ratione?',
   },
-};
+});
 
-export const Validation: Story = {
+export const Validation = meta.story({
   render: (args) => html`
     <style>
       .bq-story-textarea-validation {
@@ -210,15 +188,14 @@ export const Validation: Story = {
     'validation-status': 'error',
     value: 'Lorem ipsum dolor sit amet consectetur, adipisicing elit.',
   },
-};
+});
 
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => {
     const handleFormSubmit = (ev: Event) => {
       ev.preventDefault();
       const form = ev.target as HTMLFormElement;
       const formData = new FormData(form);
-      // @ts-expect-error - FormData is not iterable
       const formValues = Object.fromEntries(formData.entries());
 
       const codeElement = document.getElementById('form-data');
@@ -265,7 +242,7 @@ export const WithForm: Story = {
           flex-grow: 1;
           align-items: center;
         }
-        .bq-story-textarea-form bq-input div[slot='label'] {
+        .bq-story-textarea-form bq-input div[slot="label"] {
           display: flex;
           flex: 1 1 0%;
           align-items: center;
@@ -287,16 +264,29 @@ export const WithForm: Story = {
           border-radius: var(--bq-radius--s);
         }
       </style>
-      <link rel="stylesheet" href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css" />
+      <link
+        rel="stylesheet"
+        href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css"
+      />
       <div class="bq-story-textarea-form">
         <bq-card>
           <h4>Submit your issue</h4>
           <form @submit=${handleFormSubmit}>
             <div class="bq-story-textarea-form__row">
-              <bq-input name="firstName" value="Brad Bernie" autocomplete="given-name" required>
+              <bq-input
+                name="firstName"
+                value="Brad Bernie"
+                autocomplete="given-name"
+                required
+              >
                 <label slot="label">First Name</label>
               </bq-input>
-              <bq-input name="lastName" value="Beckett" autocomplete="family-name" required>
+              <bq-input
+                name="lastName"
+                value="Beckett"
+                autocomplete="family-name"
+                required
+              >
                 <label slot="label">Last Name Optional</label>
               </bq-input>
             </div>
@@ -338,14 +328,16 @@ export const WithForm: Story = {
         </bq-card>
       </div>
       <script type="module">
-        import hljs from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js';
-        import javascript from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js';
-        hljs.registerLanguage('javascript', javascript);
+        import hljs from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js";
+        import javascript from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js";
+        hljs.registerLanguage("javascript", javascript);
         hljs.highlightAll();
-        document.querySelectorAll('div.language-javascript').forEach((block) => {
-          hljs.highlightElement(block);
-        });
+        document
+          .querySelectorAll("div.language-javascript")
+          .forEach((block) => {
+            hljs.highlightElement(block);
+          });
       </script>
     `;
   },
-};
+});

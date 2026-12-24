@@ -1,24 +1,28 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { StorybookConfig } from '@storybook/web-components-vite';
+import { defineMain } from '@storybook/web-components-vite/node';
 
-// biome-ignore-start lint/style/useNamingConvention: Storybook has become fully ESM, thus CJS constants (require, __dirname, __filename) will not be defined.
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-// biome-ignore-end lint/style/useNamingConvention: Storybook has become fully ESM, thus CJS constants (require, __dirname, __filename) will not be defined.
+const getAbsolutePath = (packageName: string) =>
+  dirname(fileURLToPath(import.meta.resolve(join(packageName, 'package.json'))));
 
-export default {
+export default defineMain({
   framework: {
-    name: '@storybook/web-components-vite',
+    name: getAbsolutePath('@storybook/web-components-vite'),
     options: {
       builder: {
-        viteConfigPath: join(__dirname, '../vite.config.mts').replace(/\\/g, '/'),
+        viteConfigPath: join(import.meta.dirname, '../vite.config.mts').replace(/\\/g, '/'),
       },
+      customElementsManifest: '../cem/custom-elements.json',
     },
   },
   stories: ['../src/__storybook__/**/*.mdx', '../src/**/*.stories.@(ts|tsx)'],
-  addons: ['@storybook/addon-docs', '@beeq/storybook-addon-html', '@storybook/addon-a11y', '@chromatic-com/storybook'],
+  addons: [
+    getAbsolutePath('@storybook/addon-docs'),
+    getAbsolutePath('@whitespace/storybook-addon-html'),
+    getAbsolutePath('@storybook/addon-a11y'),
+    getAbsolutePath('@chromatic-com/storybook'),
+  ],
   staticDirs: [
     { from: '../../../dist/beeq/www/assets', to: '/assets' },
     { from: '../../../dist/beeq/www/scripts', to: '/scripts' },
@@ -46,4 +50,5 @@ export default {
       document.addEventListener('touchstart', function () {}, false);
     </script>
   `,
-} satisfies StorybookConfig;
+  storySorts: [{ order: ['Welcome', "What's new", 'Foundation', 'Components'] }],
+});

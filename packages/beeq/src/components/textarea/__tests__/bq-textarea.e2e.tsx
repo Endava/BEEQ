@@ -85,7 +85,7 @@ describe('bq-textarea', () => {
   });
 
   it('should hide empty slot wrappers with the native hidden attribute', async () => {
-    const { root } = await render(<bq-textarea name="textarea" />);
+    const { root } = await render(<bq-textarea name="textarea" placeholder="Placeholder..." />);
 
     const label = root.shadowRoot.querySelector('.bq-textarea__label');
     const helper = root.shadowRoot.querySelector('.bq-textarea__helper');
@@ -132,7 +132,7 @@ describe('bq-textarea', () => {
   });
 
   it('should emit bqInput synchronously within the native input event by default', async () => {
-    const { root } = await render(<bq-textarea name="textarea" />);
+    const { root } = await render(<bq-textarea name="textarea" placeholder="Placeholder..." />);
     const nativeTextarea = root.shadowRoot.querySelector<HTMLTextAreaElement>('.bq-textarea__input');
     const received: string[] = [];
     root.addEventListener('bqInput', (ev: CustomEvent<{ value: string }>) => received.push(ev.detail.value));
@@ -146,7 +146,7 @@ describe('bq-textarea', () => {
 
   it('should keep every typed character when a controlled consumer re-renders between keystrokes', async () => {
     const value = 'hello world';
-    const { root, waitForChanges } = await render(<bq-textarea name="textarea" />);
+    const { root, waitForChanges } = await render(<bq-textarea name="textarea" placeholder="Placeholder..." />);
     const textareaElem = root as HTMLBqTextareaElement;
     const nativeTextarea = root.shadowRoot.querySelector<HTMLTextAreaElement>('.bq-textarea__input');
 
@@ -174,7 +174,9 @@ describe('bq-textarea', () => {
   });
 
   it('should debounce bqInput and emit only the latest value when debounceTime is positive', async () => {
-    const { root, spyOnEvent } = await render(<bq-textarea debounceTime={50} name="textarea" />);
+    const { root, spyOnEvent } = await render(
+      <bq-textarea debounceTime={50} name="textarea" placeholder="Placeholder..." />,
+    );
     const bqInput = spyOnEvent('bqInput');
     const nativeTextarea = root.shadowRoot.querySelector<HTMLTextAreaElement>('.bq-textarea__input');
 
@@ -192,7 +194,9 @@ describe('bq-textarea', () => {
   });
 
   it('should emit bqInput synchronously after debounceTime changes to 0', async () => {
-    const { root, setProps, spyOnEvent } = await render(<bq-textarea debounceTime={50} name="textarea" />);
+    const { root, setProps, spyOnEvent } = await render(
+      <bq-textarea debounceTime={50} name="textarea" placeholder="Placeholder..." />,
+    );
     const bqInput = spyOnEvent('bqInput');
     const nativeTextarea = root.shadowRoot.querySelector<HTMLTextAreaElement>('.bq-textarea__input');
 
@@ -402,7 +406,7 @@ describe('bq-textarea', () => {
 
   it('should preserve the native structure, spacing, and transition timing', async () => {
     const { root } = await render(
-      <bq-textarea maxlength={100} name="textarea">
+      <bq-textarea maxlength={100} name="textarea" placeholder="Placeholder...">
         <span slot="label">Label</span>
         <span slot="helper-text">Helper text</span>
       </bq-textarea>,
@@ -443,7 +447,7 @@ describe('bq-textarea', () => {
   });
 
   it('should paint the idle, hover, and focus states with native CSS', async () => {
-    const { root } = await render(<bq-textarea name="textarea" />);
+    const { root } = await render(<bq-textarea name="textarea" placeholder="Placeholder..." />);
     const host = root as HTMLBqTextareaElement;
     const textarea = getTextarea(host);
 
@@ -489,7 +493,9 @@ describe('bq-textarea', () => {
   });
 
   it('should mix validation borders on hover and focus', async () => {
-    const { root, setProps } = await render(<bq-textarea name="textarea" validationStatus="error" />);
+    const { root, setProps } = await render(
+      <bq-textarea name="textarea" placeholder="Placeholder..." validationStatus="error" />,
+    );
     const host = root as HTMLBqTextareaElement;
     const textarea = getTextarea(host);
     const colorProbe = document.createElement('span');
@@ -527,7 +533,7 @@ describe('bq-textarea', () => {
   });
 
   it('should expose the disabled visual state without hover styling', async () => {
-    const { root } = await render(<bq-textarea disabled name="textarea" />);
+    const { root } = await render(<bq-textarea disabled name="textarea" placeholder="Placeholder..." />);
     const host = root as HTMLBqTextareaElement;
     const textarea = getTextarea(host);
 
@@ -545,6 +551,7 @@ describe('bq-textarea', () => {
     const { root } = await render(
       <bq-textarea
         name="textarea"
+        placeholder="Placeholder..."
         style={{
           '--bq-textarea--background-color': 'rgb(1, 2, 3)',
           '--bq-textarea--border-color': 'rgb(4, 5, 6)',

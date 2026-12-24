@@ -1,33 +1,30 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { fn } from 'storybook/test';
 
-import { SWITCH_INNER_LABEL, SWITCH_JUSTIFY_CONTENT } from '../bq-switch.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
+import { SWITCH_INNER_LABEL } from '../bq-switch.types';
 import mdx from './bq-switch.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-switch');
+
+const meta = preview.type<{ args: { text?: string } }>().meta({
   title: 'Components/Switch',
   component: 'bq-switch',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
   argTypes: {
-    'background-on-hover': { control: 'boolean' },
-    checked: { control: 'boolean' },
-    disabled: { control: 'boolean' },
-    'form-validation-message': { control: 'text' },
-    'full-width': { control: 'boolean' },
-    'inner-label': { control: 'inline-radio', options: [...SWITCH_INNER_LABEL] },
-    'justify-content': { control: 'select', options: [...SWITCH_JUSTIFY_CONTENT] },
-    name: { control: 'text' },
-    required: { control: 'boolean' },
-    'reverse-order': { control: 'boolean' },
-    value: { control: 'text' },
-    // Not part of the component
-    text: { control: 'text', table: { disable: true } },
+    ...argTypes,
+    'inner-label': {
+      control: 'inline-radio',
+      options: [...SWITCH_INNER_LABEL],
+    },
   },
   args: {
     'background-on-hover': false,
@@ -48,10 +45,7 @@ const meta: Meta = {
     bqFocus: fn(),
     bqChange: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
   <bq-switch
@@ -74,40 +68,40 @@ const Template = (args: Args) => html`
   </bq-switch>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
-};
+});
 
-export const Checked: Story = {
+export const Checked = meta.story({
   render: Template,
   args: {
     checked: true,
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: Template,
   args: {
     checked: true,
     disabled: true,
   },
-};
+});
 
-export const WithInnerLabel: Story = {
+export const WithInnerLabel = meta.story({
   render: Template,
   args: {
     'inner-label': 'icon',
   },
-};
+});
 
-export const ReverseOrder: Story = {
+export const ReverseOrder = meta.story({
   render: Template,
   args: {
     'reverse-order': true,
   },
-};
+});
 
-export const FullWidth: Story = {
+export const FullWidth = meta.story({
   render: (args) => html`
     <style>
       .bq-story-switch-full-width {
@@ -127,10 +121,29 @@ export const FullWidth: Story = {
         <code>justify-content</code> and
         <code>reverse-order</code>
       </div>
-      ${Template({ ...args, text: 'Show app list in menu', value: 'show-app-list' })}
-      ${Template({ ...args, text: 'Show recently added apps', value: 'show-recently-apps', checked: true })}
-      ${Template({ ...args, text: 'Show most used apps', value: 'show-used-apps', disabled: true })}
-      ${Template({ ...args, text: 'Show app notifications', value: 'show-app-notifications', checked: true })}
+      ${Template({
+        ...args,
+        text: 'Show app list in menu',
+        value: 'show-app-list',
+      })}
+      ${Template({
+        ...args,
+        text: 'Show recently added apps',
+        value: 'show-recently-apps',
+        checked: true,
+      })}
+      ${Template({
+        ...args,
+        text: 'Show most used apps',
+        value: 'show-used-apps',
+        disabled: true,
+      })}
+      ${Template({
+        ...args,
+        text: 'Show app notifications',
+        value: 'show-app-notifications',
+        checked: true,
+      })}
     </div>
   `,
   args: {
@@ -139,15 +152,14 @@ export const FullWidth: Story = {
     'justify-content': 'space-between',
     'reverse-order': true,
   },
-};
+});
 
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: (args: Args) => {
     const handleFormSubmit = (ev: Event) => {
       ev.preventDefault();
       const form = ev.target as HTMLFormElement;
       const formData = new FormData(form);
-      // @ts-expect-error - FormData is not iterable
       const formValues = Object.fromEntries(formData.entries());
 
       const codeElement = document.getElementById('form-data');
@@ -195,7 +207,10 @@ export const WithForm: Story = {
           border-radius: var(--bq-radius--s);
         }
       </style>
-      <link rel="stylesheet" href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css" />
+      <link
+        rel="stylesheet"
+        href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css"
+      />
       <div class="bq-story-switch-form">
         <bq-card style="--bq-card--background: transparent">
           <h4>Account settings</h4>
@@ -207,9 +222,23 @@ export const WithForm: Story = {
               required: true,
               'form-validation-message': 'Please enable showing the app list in the menu',
             })}
-            ${Template({ ...args, text: 'Show recently added apps', name: 'showRecentlyApps', checked: true })}
-            ${Template({ ...args, text: 'Show most used apps', name: 'showUsedApps' })}
-            ${Template({ ...args, text: 'Show app notifications', name: 'showAppNotifications', checked: true })}
+            ${Template({
+              ...args,
+              text: 'Show recently added apps',
+              name: 'showRecentlyApps',
+              checked: true,
+            })}
+            ${Template({
+              ...args,
+              text: 'Show most used apps',
+              name: 'showUsedApps',
+            })}
+            ${Template({
+              ...args,
+              text: 'Show app notifications',
+              name: 'showAppNotifications',
+              checked: true,
+            })}
             <div class="bq-story-switch-form__actions">
               <bq-button appearance="secondary" type="reset">Cancel</bq-button>
               <bq-button type="submit">Save</bq-button>
@@ -233,15 +262,17 @@ export const WithForm: Story = {
       </div>
 
       <script type="module">
-        import hljs from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js';
-        import javascript from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js';
+        import hljs from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js";
+        import javascript from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js";
 
-        hljs.registerLanguage('javascript', javascript);
+        hljs.registerLanguage("javascript", javascript);
         hljs.highlightAll();
 
-        document.querySelectorAll('div.language-javascript').forEach((block) => {
-          hljs.highlightElement(block);
-        });
+        document
+          .querySelectorAll("div.language-javascript")
+          .forEach((block) => {
+            hljs.highlightElement(block);
+          });
       </script>
     `;
   },
@@ -251,4 +282,4 @@ export const WithForm: Story = {
     'justify-content': 'space-between',
     'reverse-order': true,
   },
-};
+});

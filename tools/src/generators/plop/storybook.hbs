@@ -1,30 +1,20 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
-import { html } from 'lit-html';
-
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-{{kebabCase name}}.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-{{kebabCase name}}');
+
+const meta = preview.type<{ args: { 'default-slot'?: string } }>().meta({
   title: 'Components/{{sentenceCase name}}',
   component: 'bq-{{kebabCase name}}',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
-  argTypes: {
-    text: { control: 'text', table: { disable: true } },
-  },
-  args: {
-    text: 'text',
-  },
-};
-export default meta;
+  argTypes,
+  args: { 'default-slot': 'Text' },
+});
 
-type Story = StoryObj;
-
-const Template = (args: Args) => html`<bq-{{kebabCase name}}>${args.text}</bq-{{kebabCase name}}>`;
-
-export const Default: Story = {
-  render: Template,
-  args: {},
-};
+export const Default = meta.story({});

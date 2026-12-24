@@ -3,7 +3,7 @@ import { createProjectGraphAsync } from '@nx/devkit';
 // The combined command uses the union of these tags. Ensure no target in that
 // union would be selected more broadly than its original per-target filter.
 const graph = await createProjectGraphAsync();
-const requiredTags = { build: 'publishable', e2e: 'core', 'eval-validate': 'skills' };
+const requiredTags = { build: 'publishable', 'test-cem': 'core', e2e: 'core', 'eval-validate': 'skills' };
 const allowedTags = Object.values(requiredTags);
 const errors = [];
 

@@ -33,7 +33,9 @@ const theme = create({
 
 addons.setConfig({
   theme,
-  enableShortcuts: false,
+  ui: {
+    enableShortcuts: false,
+  },
   selectedPanel: 'controls',
   sidebar: {
     showRoots: true,

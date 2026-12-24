@@ -46,8 +46,10 @@ Sliders provide a visual representation of adjustable content, enabling users to
 | `"input-min"`     | The input element for the value when the slider type is `single` or the minimum value when the slider type is `range`. |
 | `"label-end"`     | The label for maximum value when the slider type is `range`.                                                           |
 | `"label-start"`   | The label for the value when the slider type is `single` or the minimum value when the slider type is `range`.         |
+| `"panel"`         |                                                                                                                        |
 | `"progress-area"` | The progress area of the slider.                                                                                       |
 | `"track-area"`    | The track area of the slider.                                                                                          |
+| `"trigger"`       |                                                                                                                        |
 
 
 ## Dependencies

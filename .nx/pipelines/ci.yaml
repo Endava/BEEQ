@@ -26,7 +26,7 @@ jobs:
       - name: 🧰 Check, Typecheck and Tests
         run: pnpm exec nx affected -t check typecheck test --parallel=3 --output-style=static --base="$NX_BASE" --head="$NX_HEAD"
 
-      - name: 🧪 Build, browser e2e and skill validation
+      - name: 🧪 Build, manifest tests, browser e2e and skill validation
         run: |
           set -e
           # Fail if the project tags or targets no longer support this combined selection.
@@ -34,7 +34,7 @@ jobs:
           # Nx's built-in browser installer detects @playwright/test, but this
           # workspace uses playwright through @vitest/browser-playwright.
           pnpm exec playwright install --with-deps chromium
-          pnpm exec nx affected -t build e2e eval-validate --exclude='*,!tag:publishable,!tag:core,!tag:skills' --parallel=3 --output-style=static --base="$NX_BASE" --head="$NX_HEAD"
+          pnpm exec nx affected -t build test-cem e2e eval-validate --exclude='*,!tag:publishable,!tag:core,!tag:skills' --parallel=3 --output-style=static --base="$NX_BASE" --head="$NX_HEAD"
 
       - name: 📚 Build Storybook
         run: pnpm exec nx storybook-build beeq --parallel --output-style=static

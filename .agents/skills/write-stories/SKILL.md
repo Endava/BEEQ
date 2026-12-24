@@ -25,45 +25,33 @@ packages/beeq/src/components/<name>/__storybook__/
 
 ## Stories File Structure
 
-Always import from `@storybook/web-components-vite` (not `@storybook/web-components`):
+Use the shared preview factory and controls. Keep the component tag literal so Storybook can resolve the manifest. Set initial values in args. Add a control override only when inference would produce the wrong widget. Use `preview.type` for helper args and avoid names that collide with DOM properties such as `prefix` and `children`.
 
 ```tsx
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
-import { unsafeHTML } from 'lit-html/directives/unsafe-html.js'; // only if dynamic HTML needed
 import { fn } from 'storybook/test';
 
-import { isChromatic, skipSnapshotParameters } from '../../../../.storybook/chromatic-parameters';
-import { BQ_COMPONENT_PROP_CONST } from '../bq-<name>.types';
-import mdx from './bq-<name>.mdx';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
+import mdx from './bq-example.mdx';
 
-const meta: Meta = {
-  title: 'Components/<ComponentName>',
-  component: 'bq-<name>',
-  parameters: {
-    docs: { page: mdx },
-  },
-  argTypes: {
-    // @Prop() controls — use const arrays from types file for selects
-    size: { control: 'select', options: [...BQ_COMPONENT_SIZE] },
-    disabled: { control: 'boolean' },
-    value: { control: 'text' },
-    // Slot / story-only controls (hide from docs table)
-    slotContent: { control: 'text', table: { disable: true } },
-  },
+const { controls, argTypes } = getComponentControls('bq-example');
+
+const meta = preview.type<{ args: { slotContent?: string } }>().meta({
+  title: 'Components/Example',
+  component: 'bq-example',
+  parameters: { controls, docs: { page: mdx } },
+  argTypes,
   args: {
     size: 'medium',
     disabled: false,
-    value: undefined,
-    // @Event() handlers: use fn(), never `argTypes: { bqX: { action: 'bqX' } }`
+    slotContent: 'Example',
     bqChange: fn(),
     bqFocus: fn(),
     bqBlur: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 ```
 
 ## Event Actions
@@ -76,7 +64,7 @@ Use `lit-html` tagged template literals. Handle boolean attributes with `?`:
 
 ```tsx
 const Template = (args: Args) => html`
-  <bq-<name>
+  <bq-example
     size=${args.size}
     ?disabled=${args.disabled}
     value=${args.value ?? nothing}
@@ -85,13 +73,10 @@ const Template = (args: Args) => html`
     @bqBlur=${args.bqBlur}
   >
     ${args.slotContent}
-  </bq-<name>>
+  </bq-example>
 `;
 
-export const Default: Story = {
-  render: Template,
-  args: {},
-};
+export const Default = meta.story({ render: Template });
 ```
 
 ## Story Styling
@@ -135,10 +120,10 @@ For animated or stateful components, opt out of Chromatic snapshots:
 ```tsx
 import { skipSnapshotParameters } from '../../../../.storybook/chromatic-parameters';
 
-export const WithAnimation: Story = {
+export const WithAnimation = meta.story({
   render: Template,
-  parameters: { ...skipSnapshotParameters },
-};
+  parameters: skipSnapshotParameters,
+});
 ```
 
 For loading states, guard against Chromatic environment:
@@ -152,7 +137,13 @@ const Template = (args: Args) => {
 
 ## MDX Documentation Page
 
-The `.mdx` file should import and use `<Stories />` and `<ArgTypes />` from `@storybook/blocks`. Reference the component's design documentation link if available from https://www.beeq.design/.
+Import `Title`, `Subtitle` and any other docs blocks from `@storybook/addon-docs/blocks`. Use one manifest table per documented element, including related tags. Keep interactive controls in the story file. Link to the design documentation when available.
+
+```mdx
+import { ManifestTable } from '../../../../.storybook/manifest-table';
+
+<ManifestTable tagName="bq-example" />
+```
 
 ## Running Storybook
 

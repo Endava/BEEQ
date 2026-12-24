@@ -4411,7 +4411,7 @@ describe('bq-select', () => {
 
     it('should name the combobox with the slotted label when there is no name', async () => {
       const { root } = await render(
-        <bq-select>
+        <bq-select name={undefined}>
           <span slot="label">Country</span>
           <bq-option value="es">Spain</bq-option>
         </bq-select>,
@@ -4421,6 +4421,7 @@ describe('bq-select', () => {
       await waitForStable(root);
 
       expect(select.shadowRoot?.querySelector('.bq-select__label')).not.toHaveAttribute('aria-label');
+      expect(select).not.toHaveAttribute('name');
       expect(await getAccessibleName(select)).toBe('Country');
     });
 
@@ -4479,11 +4480,11 @@ describe('bq-select', () => {
             <span slot="label">Second</span>
             <bq-option value="b">B</bq-option>
           </bq-select>
-          <bq-select>
+          <bq-select name={undefined}>
             <span slot="label">Third</span>
             <bq-option value="c">C</bq-option>
           </bq-select>
-          <bq-select>
+          <bq-select name={undefined}>
             <span slot="label">Fourth</span>
             <bq-option value="d">D</bq-option>
           </bq-select>
@@ -4495,6 +4496,8 @@ describe('bq-select', () => {
 
       const names = await Promise.all(selects.map((select) => getAccessibleName(select)));
 
+      expect(selects[2]).not.toHaveAttribute('name');
+      expect(selects[3]).not.toHaveAttribute('name');
       expect(names).toEqual(['First', 'Second', 'Third', 'Fourth']);
     });
 

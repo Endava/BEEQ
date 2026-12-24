@@ -5,9 +5,8 @@ import type { Config } from '@stencil/core';
 import { reactOutputTarget as react } from '@stencil/react-output-target';
 import { sass } from '@stencil/sass';
 import { vueOutputTarget as vue } from '@stencil/vue-output-target';
-import { cemAnalyzerPlugin } from '@wc-toolkit/cem-analyzer-plugin/vite';
 
-import { angularValueAccessorBindings, generateCustomElementsJson, vueComponentModels } from './src/tools';
+import { angularValueAccessorBindings, vueComponentModels } from './src/tools';
 
 const namespace = 'beeq';
 const componentCorePackage = `@${namespace}/core`;
@@ -24,11 +23,6 @@ export const config: Config = {
   tsconfig: resolvePath('./tsconfig.lib.json'),
   globalStyle: resolvePath('./src/global/styles/default.scss'),
   plugins: [
-    cemAnalyzerPlugin({
-      globs: [resolvePath('./src/components/**/*.tsx')],
-      config: resolvePath('./cem.config.mjs'),
-      stencil: true,
-    }),
     sass({
       includePaths: [resolvePath('../../node_modules'), resolvePath('src/global/styles')],
       injectGlobalPaths: [resolvePath('src/global/styles/mixins/index.scss')],
@@ -41,19 +35,13 @@ export const config: Config = {
   ],
   outputTargets: [
     { type: 'docs-readme' },
-    /**
-     * The output custom-elements.json file is used by Storybook to generate the documentation.
-     * @see packages/beeq/.storybook/custom-elements.json
-     */
-    { type: 'docs-custom', generator: generateCustomElementsJson },
-    // NOTE: enable the standard custom-elements.json output target once it's stable and supports the features we need (e.g. right path in a monorepo, CSS properties, etc.)
-    // { type: 'docs-custom-elements-manifest', file: `beeq/cem/cem.json` },
     {
       type: 'dist',
       copy: [
         { src: 'global/scripts', dest: 'scripts', warn: true },
         { src: '../README.md', dest: '../../README.md', warn: true },
-        { src: '../cem/*.*', dest: '../', warn: true },
+        { src: '../cem/custom-elements.json', dest: '../../custom-elements.json', warn: true },
+        { src: '../cem/beeq.html-custom-data.json', dest: '../beeq.html-custom-data.json', warn: true },
       ],
     },
     { type: 'dist-hydrate-script', dir: 'dist/hydrate' },

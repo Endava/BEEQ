@@ -1,33 +1,25 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { classMap } from 'lit/directives/class-map.js';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 
-import { DIVIDER_ORIENTATION, DIVIDER_STROKE_LINECAP, DIVIDER_TITLE_ALIGNMENT } from '../bq-divider.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-divider.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-divider');
+
+const meta = preview.meta({
   title: 'Components/Divider',
   component: 'bq-divider',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
     layout: 'centered',
   },
-  argTypes: {
-    orientation: { control: 'select', options: [...DIVIDER_ORIENTATION] },
-    dashed: { control: 'boolean' },
-    'stroke-color': { control: 'text' },
-    'title-alignment': { control: 'select', options: [...DIVIDER_TITLE_ALIGNMENT] },
-    'stroke-dash-width': { control: 'number' },
-    'stroke-dash-gap': { control: 'number' },
-    'stroke-thickness': { control: 'number' },
-    'stroke-basis': { control: 'number' },
-    'stroke-linecap': { control: 'select', options: [...DIVIDER_STROKE_LINECAP] },
-    // This control is not part of the component
-    'title-text': { control: 'text', table: { disable: true } },
-  },
+  argTypes,
   args: {
     orientation: 'horizontal',
     dashed: false,
@@ -39,10 +31,7 @@ const meta: Meta = {
     'stroke-basis': 0,
     'stroke-linecap': 'butt',
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
   <style>
@@ -80,40 +69,40 @@ const Template = (args: Args) => html`
   </div>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
   args: {
     'title-text': 'Default divider',
   },
-};
+});
 
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   render: Template,
   args: {
     'title-text': 'Horizontal divider',
   },
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   render: Template,
   args: {
     orientation: 'vertical',
     'title-text': 'Vertical divider',
   },
-};
+});
 
-export const DashedLine: Story = {
+export const DashedLine = meta.story({
   render: Template,
   args: {
     dashed: true,
   },
-};
+});
 
-export const NoTitle: Story = {
+export const NoTitle = meta.story({
   render: Template,
-};
+});
 
-export const TextStart: Story = {
+export const TextStart = meta.story({
   render: (args) => html`
     <style>
       .bq-story-divider-group {
@@ -136,17 +125,25 @@ export const TextStart: Story = {
       <!-- Default -->
       ${Template(args)}
       <!-- with 'stoke-basis'  -->
-      ${Template({ ...args, 'title-text': 'Text start with stroke basis', 'stroke-basis': 100 })}
-      ${Template({ ...args, 'title-text': 'Text start with stroke basis', 'stroke-basis': 300 })}
+      ${Template({
+        ...args,
+        'title-text': 'Text start with stroke basis',
+        'stroke-basis': 100,
+      })}
+      ${Template({
+        ...args,
+        'title-text': 'Text start with stroke basis',
+        'stroke-basis': 300,
+      })}
     </div>
   `,
   args: {
     'title-alignment': 'start',
     'title-text': 'Text start',
   },
-};
+});
 
-export const TextEnd: Story = {
+export const TextEnd = meta.story({
   render: (args) => html`
     <style>
       .bq-story-divider-group {
@@ -169,19 +166,27 @@ export const TextEnd: Story = {
       <!-- Default -->
       ${Template(args)}
       <!-- with 'stoke-basis'  -->
-      ${Template({ ...args, 'title-text': 'Text end with stroke basis', 'stroke-basis': 100 })}
-      ${Template({ ...args, 'title-text': 'Text end with stroke basis', 'stroke-basis': 300 })}
+      ${Template({
+        ...args,
+        'title-text': 'Text end with stroke basis',
+        'stroke-basis': 100,
+      })}
+      ${Template({
+        ...args,
+        'title-text': 'Text end with stroke basis',
+        'stroke-basis': 300,
+      })}
     </div>
   `,
   args: {
     'title-alignment': 'end',
     'title-text': 'Text end',
   },
-};
+});
 
-export const TextMiddle: Story = {
+export const TextMiddle = meta.story({
   render: Template,
   args: {
     'title-text': 'Text Middle',
   },
-};
+});

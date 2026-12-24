@@ -1,69 +1,68 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html } from 'lit-html';
 
-import { BADGE_SIZE } from '../bq-badge.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-badge.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-badge');
+
+const meta = preview.meta({
   title: 'Components/Badge',
   component: 'bq-badge',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
-  argTypes: {
-    'background-color': { control: 'text' },
-    size: { control: 'select', options: BADGE_SIZE },
-    'text-color': { control: 'text' },
-    // This control is not part of the component
-    content: { control: 'text', table: { disable: true } },
-  },
+  argTypes,
   args: {
     size: 'small',
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
-  <bq-badge background-color=${args['background-color']} size=${args.size} text-color=${args['text-color']}>
+  <bq-badge
+    background-color=${args['background-color']}
+    size=${args.size}
+    text-color=${args['text-color']}
+  >
     ${args.content}
   </bq-badge>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
-};
+});
 
-export const SizeMedium: Story = {
+export const SizeMedium = meta.story({
   render: Template,
   args: { size: 'medium' },
-};
+});
 
-export const BackgroundColor: Story = {
+export const BackgroundColor = meta.story({
   render: Template,
   args: {
     'background-color': 'ui--success',
     size: 'medium',
   },
-};
+});
 
-export const SingleDigit: Story = {
+export const SingleDigit = meta.story({
   render: Template,
   args: { content: '2' },
-};
+});
 
-export const TwoDigits: Story = {
+export const TwoDigits = meta.story({
   render: Template,
   args: { content: '12' },
-};
+});
 
-export const WithText: Story = {
+export const WithText = meta.story({
   render: Template,
   args: {
     'background-color': 'ui--success',
     content: 'online',
   },
-};
+});

@@ -1,39 +1,25 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { fn } from 'storybook/test';
 
 import { isChromatic, skipSnapshotParameters } from '../../../../.storybook/chromatic-parameters';
-import { BUTTON_APPEARANCE, BUTTON_BORDER_RADIUS, BUTTON_SIZE, BUTTON_TYPE, BUTTON_VARIANT } from '../bq-button.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-button.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-button');
+
+const meta = preview.meta({
   title: 'Components/Button',
   component: 'bq-button',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
-  argTypes: {
-    appearance: { control: 'select', options: [...BUTTON_APPEARANCE] },
-    block: { control: 'boolean' },
-    border: { control: 'select', options: [...BUTTON_BORDER_RADIUS] },
-    disabled: { control: 'boolean' },
-    href: { control: 'text' },
-    'justify-content': { control: 'select', options: ['left', 'center', 'right'] },
-    label: { control: 'text' },
-    loading: { control: 'boolean' },
-    'only-icon': { control: 'boolean' },
-    size: { control: 'select', options: [...BUTTON_SIZE] },
-    target: { control: 'select', options: ['_blank', '_parent', '_self', '_top'] },
-    type: { control: 'select', options: [...BUTTON_TYPE] },
-    variant: { control: 'select', options: [...BUTTON_VARIANT] },
-    // This control is not part of the component
-    buttonText: { control: 'text', table: { disable: true } },
-    buttonPrefix: { control: 'text', table: { disable: true } },
-    buttonSuffix: { control: 'text', table: { disable: true } },
-  },
+  argTypes,
   args: {
     appearance: 'primary',
     border: 'm',
@@ -53,10 +39,7 @@ const meta: Meta = {
     bqFocus: fn(),
     bqClick: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => {
   // In Chromatic environment, make sure loading is false
@@ -68,6 +51,7 @@ const Template = (args: Args) => {
       ?block=${args.block}
       border=${args.border}
       ?disabled=${args.disabled}
+      download=${args.download ?? nothing}
       href=${args.href}
       justify-content=${args['justify-content']}
       label=${args.label}
@@ -88,22 +72,22 @@ const Template = (args: Args) => {
   `;
 };
 
-export const Primary: Story = {
+export const Primary = meta.story({
   render: Template,
   args: {
     buttonText: 'Primary button',
   },
-};
+});
 
-export const Secondary: Story = {
+export const Secondary = meta.story({
   render: Template,
   args: {
     appearance: 'secondary',
     buttonText: 'Secondary button',
   },
-};
+});
 
-export const Link: Story = {
+export const Link = meta.story({
   render: Template,
   args: {
     appearance: 'link',
@@ -111,17 +95,17 @@ export const Link: Story = {
     target: '_blank',
     buttonText: 'Link button',
   },
-};
+});
 
-export const Text: Story = {
+export const Text = meta.story({
   render: Template,
   args: {
     appearance: 'text',
     buttonText: 'Text button',
   },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   render: Template,
   args: {
     appearance: 'primary',
@@ -129,37 +113,37 @@ export const Loading: Story = {
     buttonText: 'Loading button',
   },
   parameters: skipSnapshotParameters,
-};
+});
 
-export const Block: Story = {
+export const Block = meta.story({
   render: Template,
   args: {
     block: true,
     buttonText: 'Block button',
   },
-};
+});
 
-export const IconLeft: Story = {
+export const IconLeft = meta.story({
   render: Template,
   args: {
     buttonText: 'Previous step',
     buttonPrefix: `<bq-icon aria-hidden="true" name="arrow-circle-left" slot="prefix"></bq-icon>`,
   },
-};
+});
 
-export const IconRight: Story = {
+export const IconRight = meta.story({
   render: Template,
   args: {
     buttonText: 'Next step',
     buttonSuffix: `<bq-icon aria-hidden="true" name="arrow-circle-right" slot="suffix"></bq-icon>`,
   },
-};
+});
 
-export const OnlyIcon: Story = {
+export const OnlyIcon = meta.story({
   render: Template,
   args: {
     buttonText: `<bq-icon aria-hidden="true" name="bell-ringing"></bq-icon>`,
     label: 'Notifications',
     'only-icon': true,
   },
-};
+});

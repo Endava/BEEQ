@@ -1,39 +1,24 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { fn } from 'storybook/test';
 
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-option.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-option');
+
+const meta = preview.type<{ args: { iconPrefix?: string; iconSuffix?: string } }>().meta({
   title: 'Components/Option',
   component: 'bq-option',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
-  argTypes: {
-    'all-selected-label': { control: 'text' },
-    disabled: { control: 'boolean' },
-    'display-value': { control: 'text' },
-    hidden: { control: 'boolean' },
-    checkbox: { control: 'boolean' },
-    expanded: { control: 'boolean' },
-    indeterminate: { control: 'boolean' },
-    selected: { control: 'boolean' },
-    'selected-count-label': { control: 'text' },
-    'show-selection-summary': { control: 'boolean' },
-    value: { control: 'text' },
-    // Event handler of the parent component (bq-option-list)
-    bqSelect: { table: { disable: true } },
-    // Not part of the public API, so we don't want to expose it in the docs
-    children: { control: 'text', table: { disable: true } },
-    nestedChildren: { control: 'text', table: { disable: true } },
-    text: { control: 'text', table: { disable: true } },
-    iconPrefix: { control: 'text', table: { disable: true } },
-    iconSuffix: { control: 'text', table: { disable: true } },
-  },
+  argTypes,
   args: {
     'all-selected-label': 'All selected',
     disabled: false,
@@ -55,10 +40,7 @@ const meta: Meta = {
     bqEnter: fn(),
     bqSelect: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const TemplateList = (args: Args) => html`
   <bq-option-list @bqSelect=${args.bqSelect}> ${args.children} </bq-option-list>
@@ -92,57 +74,99 @@ const Template = (args: Args) => {
       ${
         ifDefined(args.nestedChildren)
           ? html`
-        <!-- Nested options -->
-        ${args.nestedChildren}
-      `
+            <!-- Nested options -->
+            ${args.nestedChildren}
+          `
           : nothing
       }
     </bq-option>
   `;
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: (args: Args) =>
     html` ${TemplateList({
       ...args,
       children: html`
         <!-- Option 1 -->
-        ${Template({ ...args, text: 'User profile', iconPrefix: 'user', value: 'user' })}
+        ${Template({
+          ...args,
+          text: 'User profile',
+          iconPrefix: 'user',
+          value: 'user',
+        })}
         <!-- Option 2 -->
-        ${Template({ ...args, text: 'Change password', iconPrefix: 'lock-simple', value: 'changepassword' })}
+        ${Template({
+          ...args,
+          text: 'Change password',
+          iconPrefix: 'lock-simple',
+          value: 'changepassword',
+        })}
         <!-- Option 3 -->
-        ${Template({ ...args, text: 'Close session', iconPrefix: 'sign-out', value: 'logout' })}
+        ${Template({
+          ...args,
+          text: 'Close session',
+          iconPrefix: 'sign-out',
+          value: 'logout',
+        })}
       `,
     })}`,
-};
+});
 
-export const Active: Story = {
+export const Active = meta.story({
   render: (args: Args) =>
     html` ${TemplateList({
       ...args,
       children: html`
         <!-- Option 1 -->
-        ${Template({ ...args, selected: true, text: 'User profile', iconPrefix: 'user', value: 'user' })}
+        ${Template({
+          ...args,
+          selected: true,
+          text: 'User profile',
+          iconPrefix: 'user',
+          value: 'user',
+        })}
         <!-- Option 2 -->
-        ${Template({ ...args, text: 'Change password', iconPrefix: 'lock-simple', value: 'changepassword' })}
+        ${Template({
+          ...args,
+          text: 'Change password',
+          iconPrefix: 'lock-simple',
+          value: 'changepassword',
+        })}
         <!-- Option 3 -->
-        ${Template({ ...args, text: 'Close session', iconPrefix: 'sign-out', value: 'logout' })}
+        ${Template({
+          ...args,
+          text: 'Close session',
+          iconPrefix: 'sign-out',
+          value: 'logout',
+        })}
       `,
     })}`,
-};
+});
 
-export const Checkbox: Story = {
+export const Checkbox = meta.story({
   render: (args: Args) =>
     html`${TemplateList({
       ...args,
       children: html`
-        ${Template({ ...args, checkbox: true, text: 'User profile', value: 'user' })}
-        ${Template({ ...args, checkbox: true, selected: true, text: 'Change password', value: 'changepassword' })}
+        ${Template({
+          ...args,
+          checkbox: true,
+          text: 'User profile',
+          value: 'user',
+        })}
+        ${Template({
+          ...args,
+          checkbox: true,
+          selected: true,
+          text: 'Change password',
+          value: 'changepassword',
+        })}
       `,
     })}`,
-};
+});
 
-export const LongCheckboxLabels: Story = {
+export const LongCheckboxLabels = meta.story({
   render: (args: Args) => html`
     <div style="width: 260px; max-width: 100%;">
       ${TemplateList({
@@ -162,14 +186,19 @@ export const LongCheckboxLabels: Story = {
             iconSuffix: 'user',
             value: 'long-option-with-suffix',
           })}
-          ${Template({ ...args, checkbox: true, text: 'Short label', value: 'short-option' })}
+          ${Template({
+            ...args,
+            checkbox: true,
+            text: 'Short label',
+            value: 'short-option',
+          })}
         `,
       })}
     </div>
   `,
-};
+});
 
-export const Nested: Story = {
+export const Nested = meta.story({
   render: (args: Args) => html`
     ${TemplateList({
       ...args,
@@ -188,9 +217,9 @@ export const Nested: Story = {
       `,
     })}
   `,
-};
+});
 
-export const NestedSelectionStates: Story = {
+export const NestedSelectionStates = meta.story({
   render: (args: Args) => html`
     ${TemplateList({
       ...args,
@@ -205,8 +234,12 @@ export const NestedSelectionStates: Story = {
           text: 'Frontend',
           value: 'frontend',
           nestedChildren: html`
-            <bq-option checkbox selected slot="options" value="react">React</bq-option>
-            <bq-option checkbox slot="options" value="stencil">Stencil</bq-option>
+            <bq-option checkbox selected slot="options" value="react"
+              >React</bq-option
+            >
+            <bq-option checkbox slot="options" value="stencil"
+              >Stencil</bq-option
+            >
           `,
         })}
         <!-- Option 2 -->
@@ -218,51 +251,96 @@ export const NestedSelectionStates: Story = {
           text: 'Backend',
           value: 'backend',
           nestedChildren: html`
-            <bq-option checkbox selected slot="options" value="node">Node.js</bq-option>
-            <bq-option checkbox selected slot="options" value="dotnet">.NET</bq-option>
+            <bq-option checkbox selected slot="options" value="node"
+              >Node.js</bq-option
+            >
+            <bq-option checkbox selected slot="options" value="dotnet"
+              >.NET</bq-option
+            >
           `,
         })}
       `,
     })}
   `,
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: (args: Args) =>
     html` ${TemplateList({
       ...args,
       children: html`
         <!-- Option 1 -->
-        ${Template({ ...args, text: 'User profile', iconPrefix: 'user', value: 'user' })}
+        ${Template({
+          ...args,
+          text: 'User profile',
+          iconPrefix: 'user',
+          value: 'user',
+        })}
         <!-- Option 2 -->
-        ${Template({ ...args, disabled: true, text: 'Admin Dashboard', iconPrefix: 'layout', value: 'admin' })}
+        ${Template({
+          ...args,
+          disabled: true,
+          text: 'Admin Dashboard',
+          iconPrefix: 'layout',
+          value: 'admin',
+        })}
         <!-- Option 3 -->
-        ${Template({ ...args, text: 'Change password', iconPrefix: 'lock-simple', value: 'changepassword' })}
+        ${Template({
+          ...args,
+          text: 'Change password',
+          iconPrefix: 'lock-simple',
+          value: 'changepassword',
+        })}
         <!-- Option 4 -->
-        ${Template({ ...args, text: 'Close session', iconPrefix: 'sign-out', value: 'logout' })}
+        ${Template({
+          ...args,
+          text: 'Close session',
+          iconPrefix: 'sign-out',
+          value: 'logout',
+        })}
       `,
     })}`,
-};
+});
 
-export const WithSuffix: Story = {
+export const WithSuffix = meta.story({
   render: (args) => html`
     ${TemplateList({
       ...args,
       children: html`
         <!-- Option 1 -->
-        ${Template({ ...args, text: 'User profile', iconSuffix: 'user', value: 'user' })}
+        ${Template({
+          ...args,
+          text: 'User profile',
+          iconSuffix: 'user',
+          value: 'user',
+        })}
         <!-- Option 2 -->
-        ${Template({ ...args, text: 'Admin Dashboard', iconSuffix: 'layout', value: 'admin' })}
+        ${Template({
+          ...args,
+          text: 'Admin Dashboard',
+          iconSuffix: 'layout',
+          value: 'admin',
+        })}
         <!-- Option 3 -->
-        ${Template({ ...args, text: 'Change password', iconSuffix: 'lock-simple', value: 'changepassword' })}
+        ${Template({
+          ...args,
+          text: 'Change password',
+          iconSuffix: 'lock-simple',
+          value: 'changepassword',
+        })}
         <!-- Option 4 -->
-        ${Template({ ...args, text: 'Close session', iconSuffix: 'sign-out', value: 'logout' })}
+        ${Template({
+          ...args,
+          text: 'Close session',
+          iconSuffix: 'sign-out',
+          value: 'logout',
+        })}
       `,
     })}
   `,
-};
+});
 
-export const WithOptionGroup: Story = {
+export const WithOptionGroup = meta.story({
   render: (args) => html`
     ${TemplateList({
       ...args,
@@ -270,26 +348,66 @@ export const WithOptionGroup: Story = {
         <bq-option-group>
           <span slot="header-label">Sport</span>
           <!-- Option 1 -->
-          ${Template({ ...args, text: 'Running', iconPrefix: 'sneaker-move', value: 'running' })}
+          ${Template({
+            ...args,
+            text: 'Running',
+            iconPrefix: 'sneaker-move',
+            value: 'running',
+          })}
           <!-- Option 2 -->
-          ${Template({ ...args, text: 'Hiking', iconPrefix: 'boot', value: 'hiking' })}
+          ${Template({
+            ...args,
+            text: 'Hiking',
+            iconPrefix: 'boot',
+            value: 'hiking',
+          })}
           <!-- Option 3 -->
-          ${Template({ ...args, text: 'Biking', iconPrefix: 'person-simple-bike', value: 'biking' })}
+          ${Template({
+            ...args,
+            text: 'Biking',
+            iconPrefix: 'person-simple-bike',
+            value: 'biking',
+          })}
           <!-- Option 4 -->
-          ${Template({ ...args, text: 'Swimming', iconPrefix: 'swimming-pool', value: 'swimming' })}
+          ${Template({
+            ...args,
+            text: 'Swimming',
+            iconPrefix: 'swimming-pool',
+            value: 'swimming',
+          })}
         </bq-option-group>
         <bq-option-group>
           <span slot="header-label">Food</span>
           <!-- Option 1 -->
-          ${Template({ ...args, text: 'Pizza', iconPrefix: 'pizza', value: 'pizza' })}
+          ${Template({
+            ...args,
+            text: 'Pizza',
+            iconPrefix: 'pizza',
+            value: 'pizza',
+          })}
           <!-- Option 2 -->
-          ${Template({ ...args, text: 'Hamburger', iconPrefix: 'hamburger', value: 'hamburger' })}
+          ${Template({
+            ...args,
+            text: 'Hamburger',
+            iconPrefix: 'hamburger',
+            value: 'hamburger',
+          })}
           <!-- Option 3 -->
-          ${Template({ ...args, text: 'Cookie', iconPrefix: 'cookie', value: 'cookie' })}
+          ${Template({
+            ...args,
+            text: 'Cookie',
+            iconPrefix: 'cookie',
+            value: 'cookie',
+          })}
           <!-- Option 4 -->
-          ${Template({ ...args, text: 'Ice-cream', iconPrefix: 'ice-cream', value: 'ice-cream' })}
+          ${Template({
+            ...args,
+            text: 'Ice-cream',
+            iconPrefix: 'ice-cream',
+            value: 'ice-cream',
+          })}
         </bq-option-group>
       `,
     })}
   `,
-};
+});

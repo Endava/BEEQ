@@ -1,32 +1,27 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { fn } from 'storybook/test';
 
-import { TAG_BORDER_RADIUS, TAG_COLOR, TAG_SIZE, TAG_VARIANT } from '../bq-tag.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
+import { TAG_COLOR } from '../bq-tag.types';
 import mdx from './bq-tag.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-tag');
+
+const meta = preview.meta({
   title: 'Components/Tag',
   component: 'bq-tag',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
   argTypes: {
-    border: { control: 'select', options: [...TAG_BORDER_RADIUS] },
-    clickable: { control: 'boolean' },
+    ...argTypes,
     color: { control: 'select', options: [...TAG_COLOR] },
-    disabled: { control: 'boolean' },
-    hidden: { control: 'boolean' },
-    removable: { control: 'boolean' },
-    selected: { control: 'boolean' },
-    size: { control: 'select', options: [...TAG_SIZE] },
-    variant: { control: 'select', options: [...TAG_VARIANT] },
-    // Not part of the component API, but used for the story
-    text: { control: 'text', table: { disable: true } },
-    icon: { control: 'text', table: { disable: true } },
   },
   args: {
     border: undefined,
@@ -45,10 +40,7 @@ const meta: Meta = {
     bqBlur: fn(),
     bqFocus: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
   <bq-tag
@@ -67,18 +59,19 @@ const Template = (args: Args) => html`
     @bqFocus=${args.bqFocus}
     @bqBlur=${args.bqBlur}
   >
-    ${args.icon ? html`<bq-icon name=${args.icon} slot="prefix"></bq-icon>` : nothing} ${args.text}
+    ${args.icon ? html`<bq-icon name=${args.icon} slot="prefix"></bq-icon>` : nothing}
+    ${args.text}
   </bq-tag>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
   args: {
     text: 'Tag',
   },
-};
+});
 
-export const Size: Story = {
+export const Size = meta.story({
   render: (args: Args) => html`
     <style>
       .bq-story-tag {
@@ -95,9 +88,9 @@ export const Size: Story = {
       ${Template({ ...args, size: 'medium', text: 'Medium' })}
     </div>
   `,
-};
+});
 
-export const Clickable: Story = {
+export const Clickable = meta.story({
   render: (args: Args) => html`
     <style>
       .bq-story-tag {
@@ -116,9 +109,9 @@ export const Clickable: Story = {
     text: 'Tag',
     clickable: true,
   },
-};
+});
 
-export const ColorFilled: Story = {
+export const ColorFilled = meta.story({
   name: 'Color - filled',
   render: (args: Args) => html`
     <style>
@@ -140,9 +133,9 @@ export const ColorFilled: Story = {
       ${Template({ ...args, color: 'gray', text: 'Gray' })}
     </div>
   `,
-};
+});
 
-export const ColorOutline: Story = {
+export const ColorOutline = meta.story({
   name: 'Color - outline',
   render: (args: Args) => html`
     <style>
@@ -167,9 +160,9 @@ export const ColorOutline: Story = {
   args: {
     variant: 'outline',
   },
-};
+});
 
-export const CustomColor: Story = {
+export const CustomColor = meta.story({
   name: 'Color - custom',
   render: (args: Args) => html`
     <style>
@@ -182,17 +175,27 @@ export const CustomColor: Story = {
       <!-- Hex custom color -->
       ${Template({ ...args, color: '#FF5733', text: 'HEX', icon: 'yin-yang' })}
       <!-- Rgba custom color -->
-      ${Template({ ...args, color: 'rgba(255, 87, 51, 0.7)', text: 'RGBA', icon: 'rss' })}
+      ${Template({
+        ...args,
+        color: 'rgba(255, 87, 51, 0.7)',
+        text: 'RGBA',
+        icon: 'rss',
+      })}
       <!-- Theme custom color palette -->
-      ${Template({ ...args, color: 'sky-600', text: 'Theme Palette', icon: 'palette' })}
+      ${Template({
+        ...args,
+        color: 'sky-600',
+        text: 'Theme Palette',
+        icon: 'palette',
+      })}
     </div>
   `,
   args: {
     variant: 'outline',
   },
-};
+});
 
-export const RemovableFilled: Story = {
+export const RemovableFilled = meta.story({
   name: 'Removable - filled',
   render: (args: Args) => html`
     <style>
@@ -219,9 +222,9 @@ export const RemovableFilled: Story = {
   args: {
     removable: true,
   },
-};
+});
 
-export const RemovableOutline: Story = {
+export const RemovableOutline = meta.story({
   name: 'Removable - outline',
   render: (args: Args) => html`
     <style>
@@ -249,9 +252,9 @@ export const RemovableOutline: Story = {
     removable: true,
     variant: 'outline',
   },
-};
+});
 
-export const WithIconFilled: Story = {
+export const WithIconFilled = meta.story({
   name: 'Prefix - filled',
   render: (args: Args) => html`
     <style>
@@ -264,23 +267,43 @@ export const WithIconFilled: Story = {
       <!-- Default -->
       ${Template({ ...args, text: 'Default', icon: 'alarm' })}
       <!-- Success -->
-      ${Template({ ...args, color: 'success', text: 'Success', icon: 'check-circle' })}
+      ${Template({
+        ...args,
+        color: 'success',
+        text: 'Success',
+        icon: 'check-circle',
+      })}
       <!-- Info -->
       ${Template({ ...args, color: 'info', text: 'Info', icon: 'info' })}
       <!-- Error -->
-      ${Template({ ...args, color: 'error', text: 'Error', icon: 'warning-diamond' })}
+      ${Template({
+        ...args,
+        color: 'error',
+        text: 'Error',
+        icon: 'warning-diamond',
+      })}
       <!-- Warning -->
-      ${Template({ ...args, color: 'warning', text: 'Warning', icon: 'warning' })}
+      ${Template({
+        ...args,
+        color: 'warning',
+        text: 'Warning',
+        icon: 'warning',
+      })}
       <!-- Gray -->
-      ${Template({ ...args, color: 'gray', text: 'Gray', icon: 'video-camera-slash' })}
+      ${Template({
+        ...args,
+        color: 'gray',
+        text: 'Gray',
+        icon: 'video-camera-slash',
+      })}
     </div>
   `,
   args: {
     variant: 'filled',
   },
-};
+});
 
-export const WithIconOutline: Story = {
+export const WithIconOutline = meta.story({
   name: 'Prefix - outline',
   render: (args: Args) => html`
     <style>
@@ -293,18 +316,38 @@ export const WithIconOutline: Story = {
       <!-- Default -->
       ${Template({ ...args, text: 'Default', icon: 'alarm' })}
       <!-- Success -->
-      ${Template({ ...args, color: 'success', text: 'Success', icon: 'check-circle' })}
+      ${Template({
+        ...args,
+        color: 'success',
+        text: 'Success',
+        icon: 'check-circle',
+      })}
       <!-- Info -->
       ${Template({ ...args, color: 'info', text: 'Info', icon: 'info' })}
       <!-- Error -->
-      ${Template({ ...args, color: 'error', text: 'Error', icon: 'warning-diamond' })}
+      ${Template({
+        ...args,
+        color: 'error',
+        text: 'Error',
+        icon: 'warning-diamond',
+      })}
       <!-- Warning -->
-      ${Template({ ...args, color: 'warning', text: 'Warning', icon: 'warning' })}
+      ${Template({
+        ...args,
+        color: 'warning',
+        text: 'Warning',
+        icon: 'warning',
+      })}
       <!-- Gray -->
-      ${Template({ ...args, color: 'gray', text: 'Gray', icon: 'video-camera-slash' })}
+      ${Template({
+        ...args,
+        color: 'gray',
+        text: 'Gray',
+        icon: 'video-camera-slash',
+      })}
     </div>
   `,
   args: {
     variant: 'outline',
   },
-};
+});

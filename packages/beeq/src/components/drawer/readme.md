@@ -17,7 +17,7 @@ The Drawer component provides a sliding panel interface commonly used for naviga
 | `closeOnEsc`          | `close-on-esc`           | If true, the dialog will not close when the [Esc] key is pressed                             | `boolean`           | `false`     |
 | `enableBackdrop`      | `enable-backdrop`        | If true, the backdrop overlay will be shown when the drawer opens                            | `boolean`           | `false`     |
 | `open`                | `open`                   | If true, the drawer component will be shown                                                  | `boolean`           | `undefined` |
-| `placement`           | `placement`              | <span style="color:red">**[DEPRECATED]**</span> Defines the position of the drawer<br/><br/> | `"left" \| "right"` | `'right'`   |
+| `placement`           | `placement`              | <span style="color:red">**[DEPRECATED]**</span> Defines the position of the drawer<br/><br/> | `"left" \| "right"` | `undefined` |
 | `position`            | `position`               | Defines the position of the drawer                                                           | `"end" \| "start"`  | `'end'`     |
 
 

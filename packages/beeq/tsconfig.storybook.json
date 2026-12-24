@@ -8,6 +8,7 @@
   "include": [
     "./vite.config.mts",
     ".storybook/*.json",
+    "cem/custom-elements.json",
     ".storybook/*.ts",
     "**/*.mdx",
     "**/*.spec.ts",

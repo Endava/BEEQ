@@ -1,32 +1,25 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { fn } from 'storybook/test';
 
-import { STEPS_ORIENTATION, STEPS_SIZE, STEPS_TYPE } from '../bq-steps.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-steps.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-steps');
+
+const meta = preview.meta({
   title: 'Components/Steps',
   component: 'bq-steps',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
   },
-  argTypes: {
-    'divider-color': { control: 'text' },
-    orientation: { control: 'select', options: [...STEPS_ORIENTATION] },
-    type: { control: 'select', options: [...STEPS_TYPE] },
-    size: { control: 'select', options: [...STEPS_SIZE] },
-    // Events
-    bqClick: { table: { disable: true } },
-    bqFocus: { table: { disable: true } },
-    bqBlur: { table: { disable: true } },
-    // Not part of the public API
-    children: { control: 'text', table: { disable: true } },
-  },
+  argTypes,
   args: {
     'divider-color': 'stroke--primary',
     orientation: 'horizontal',
@@ -36,8 +29,7 @@ const meta: Meta = {
     bqFocus: fn(),
     bqBlur: fn(),
   },
-};
-export default meta;
+});
 
 const Template = (args: Args) => {
   return html`
@@ -51,16 +43,16 @@ const Template = (args: Args) => {
       @bqBlur=${args.bqBlur}
       style=${args.orientation === 'vertical' ? 'height: 95vh;' : ''}
     >
-      ${ifDefined(args.children) ? unsafeHTML(args.children) : nothing}
+      ${ifDefined(args.stepItems) ? unsafeHTML(args.stepItems) : nothing}
     </bq-steps>
   `;
 };
 
-export const Dots: StoryObj = {
+export const Dots = meta.story({
   render: Template,
   args: {
     type: 'dot',
-    children: `
+    stepItems: `
       <bq-step-item status="default">
         <bq-icon aria-hidden="true" slot="prefix" name="circle"></bq-icon>
         <span>Title</span>
@@ -88,13 +80,13 @@ export const Dots: StoryObj = {
       </bq-step-item>
     `,
   },
-};
+});
 
-export const Icons: StoryObj = {
+export const Icons = meta.story({
   render: Template,
   args: {
     type: 'icon',
-    children: `
+    stepItems: `
       <bq-step-item status="completed">
         <bq-icon aria-hidden="true" slot="prefix" name="airplane-takeoff"></bq-icon>
         <span>Flight</span>
@@ -117,13 +109,13 @@ export const Icons: StoryObj = {
       </bq-step-item>
     `,
   },
-};
+});
 
-export const Numbers: StoryObj = {
+export const Numbers = meta.story({
   render: Template,
   args: {
     type: 'numeric',
-    children: `
+    stepItems: `
       <bq-step-item status="default">
         <span aria-label="Step 1" slot="prefix">1</span>
         <span>Title</span>
@@ -151,4 +143,4 @@ export const Numbers: StoryObj = {
       </bq-step-item>
     `,
   },
-};
+});

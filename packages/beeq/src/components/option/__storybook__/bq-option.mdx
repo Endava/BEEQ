@@ -1,4 +1,5 @@
-import { ArgTypes, Stories, Subtitle, Title } from '@storybook/addon-docs/blocks';
+import { Stories, Subtitle, Title } from '@storybook/addon-docs/blocks';
+import { ManifestTable } from '../../../../.storybook/manifest-table';
 
 <div className="bq-doc__wrapper" data-theme="light">
   <div className="bq-doc__container" >
@@ -26,14 +27,14 @@ import { ArgTypes, Stories, Subtitle, Title } from '@storybook/addon-docs/blocks
 
     <Subtitle>bq-option</Subtitle>
 
-    <ArgTypes of="bq-option" />
+    <ManifestTable tagName="bq-option" />
 
     <Subtitle>bq-option-list</Subtitle>
 
-    <ArgTypes of="bq-option-list" />
+    <ManifestTable tagName="bq-option-list" />
 
     <Subtitle>bq-option-group</Subtitle>
 
-    <ArgTypes of="bq-option-group" />
+    <ManifestTable tagName="bq-option-group" />
   </div>
 </div>

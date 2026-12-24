@@ -1,61 +1,36 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { createRef, ref } from 'lit-html/directives/ref.js';
 import { fn } from 'storybook/test';
 
 import { skipSnapshotParameters } from '../../../../.storybook/chromatic-parameters';
-import {
-  FLOATING_PLACEMENT,
-  FLOATING_STRATEGY,
-  HOUR_FORMAT,
-  INPUT_VALIDATION,
-  TIME_PRECISION,
-} from '../bq-time-picker.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-time-picker.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-time-picker');
+
+interface TimePickerStoryArgs {
+  noLabel?: boolean;
+  optionalLabel?: boolean;
+  showPrefix?: boolean;
+  showSuffix?: boolean;
+}
+
+const meta = preview.type<{ args: TimePickerStoryArgs }>().meta({
   title: 'Components/Time picker',
   component: 'bq-time-picker',
   parameters: {
+    controls: { ...controls, exclude: ['nowProvider'] },
     docs: {
       page: mdx,
     },
   },
   argTypes: {
-    autofocus: { control: 'boolean' },
-    'disable-clear': { control: 'boolean' },
-    'disable-now': { control: 'boolean' },
-    disabled: { control: 'boolean' },
-    distance: { control: 'number' },
-    form: { control: 'text' },
-    'form-validation-message': { control: 'text' },
-    'hour-format': { control: 'select', options: [...HOUR_FORMAT] },
-    'hour-step': { control: 'number' },
+    ...argTypes,
     labels: { control: 'object' },
     locale: { control: 'text' },
-    max: { control: 'text' },
-    min: { control: 'text' },
-    'minute-step': { control: 'number' },
-    name: { control: 'text' },
-    nowProvider: { control: false },
-    open: { control: 'boolean' },
-    'panel-height': { control: 'text' },
-    placement: { control: 'select', options: [...FLOATING_PLACEMENT] },
-    precision: { control: 'select', options: [...TIME_PRECISION] },
-    readonly: { control: 'boolean' },
-    'require-confirm': { control: 'boolean' },
-    required: { control: 'boolean' },
-    'second-step': { control: 'number' },
-    skidding: { control: 'number' },
-    strategy: { control: 'select', options: [...FLOATING_STRATEGY] },
-    'validation-status': { control: 'select', options: [...INPUT_VALIDATION] },
-    value: { control: 'text' },
-    // Not part of the public API — hidden from docs table
-    noLabel: { control: 'boolean', table: { disable: true } },
-    optionalLabel: { control: 'boolean', table: { disable: true } },
-    prefix: { control: 'boolean', table: { disable: true } },
-    suffix: { control: 'boolean', table: { disable: true } },
   },
   args: {
     autofocus: false,
@@ -88,18 +63,15 @@ const meta: Meta = {
     value: undefined,
     noLabel: false,
     optionalLabel: false,
-    prefix: false,
-    suffix: false,
+    showPrefix: false,
+    showSuffix: false,
     // Events
     bqBlur: fn(),
     bqChange: fn(),
     bqClear: fn(),
     bqFocus: fn(),
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => {
   const labelTemplate = html`
@@ -124,7 +96,7 @@ const Template = (args: Args) => {
         flex-grow: 1;
         align-items: center;
       }
-      .bq-story-time-picker div[slot='label'] {
+      .bq-story-time-picker div[slot="label"] {
         display: flex;
         flex: 1 1 0%;
       }
@@ -165,8 +137,8 @@ const Template = (args: Args) => {
       @bqFocus=${args.bqFocus}
     >
       ${args.noLabel ? nothing : label}
-      ${args.prefix ? html`<bq-icon name="alarm" slot="prefix"></bq-icon>` : nothing}
-      ${args.suffix ? html`<bq-icon name="clock-countdown" slot="suffix"></bq-icon>` : nothing}
+      ${args.showPrefix ? html`<bq-icon name="alarm" slot="prefix"></bq-icon>` : nothing}
+      ${args.showSuffix ? html`<bq-icon name="clock-countdown" slot="suffix"></bq-icon>` : nothing}
     </bq-time-picker>
   `;
 };
@@ -202,16 +174,16 @@ const Grid = (items: { title: string; args: Args }[]) => html`
   </div>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
-};
+});
 
-export const Open: Story = {
+export const Open = meta.story({
   render: Template,
   args: { open: true, value: '09:30' },
-};
+});
 
-export const ScrollableDialog: Story = {
+export const ScrollableDialog = meta.story({
   name: 'Focus outline in a scrollable dialog',
   render: (args) => {
     const dialog = createRef<HTMLBqDialogElement>();
@@ -230,62 +202,115 @@ export const ScrollableDialog: Story = {
       <bq-dialog class="bq-story-time-picker-dialog" ${ref(dialog)}>
         <h5 class="bold" slot="title">Time picker focus outline</h5>
         <div class="bq-story-time-picker-dialog__intro">
-          <p>Scroll to the bottom, then focus or open the time picker. Check that its outline is visible on every side.</p>
+          <p>
+            Scroll to the bottom, then focus or open the time picker. Check that
+            its outline is visible on every side.
+          </p>
         </div>
-        ${Template({ ...args, name: 'dialog-time', value: '09:30', placement: 'top-end' })}
-        <bq-button slot="footer" @bqClick=${() => dialog.value?.hide()}>Close</bq-button>
+        ${Template({
+          ...args,
+          name: 'dialog-time',
+          value: '09:30',
+          placement: 'top-end',
+        })}
+        <bq-button slot="footer" @bqClick=${() => dialog.value?.hide()}
+          >Close</bq-button
+        >
       </bq-dialog>
     `;
   },
-};
+});
 
 /* -------------------------------- Precision -------------------------------- */
 
-export const Precision: Story = {
+export const Precision = meta.story({
   render: (args) =>
     Grid([
-      { title: 'Hours', args: { ...args, name: 'tp-hour', precision: 'hour', value: '09:00' } },
-      { title: 'Hours and minutes', args: { ...args, name: 'tp-minute', precision: 'minute', value: '09:30' } },
+      {
+        title: 'Hours',
+        args: { ...args, name: 'tp-hour', precision: 'hour', value: '09:00' },
+      },
+      {
+        title: 'Hours and minutes',
+        args: {
+          ...args,
+          name: 'tp-minute',
+          precision: 'minute',
+          value: '09:30',
+        },
+      },
       {
         title: 'Hours, minutes and seconds',
-        args: { ...args, name: 'tp-second', precision: 'second', value: '09:30:15' },
+        args: {
+          ...args,
+          name: 'tp-second',
+          precision: 'second',
+          value: '09:30:15',
+        },
       },
     ]),
-};
+});
 
 /* ----------------------------- Locale and format ---------------------------- */
 
-export const HourFormat: Story = {
+export const HourFormat = meta.story({
   name: 'Hour format',
   render: (args) =>
     Grid([
-      { title: '24-hour clock (default)', args: { ...args, name: 'tp-24', value: '14:30' } },
+      {
+        title: '24-hour clock (default)',
+        args: { ...args, name: 'tp-24', value: '14:30' },
+      },
       {
         title: '12-hour clock (en-US)',
-        args: { ...args, name: 'tp-12', 'hour-format': '12', locale: 'en-US', value: '14:30' },
+        args: {
+          ...args,
+          name: 'tp-12',
+          'hour-format': '12',
+          locale: 'en-US',
+          value: '14:30',
+        },
       },
     ]),
-};
+});
 
-export const Localized: Story = {
+export const Localized = meta.story({
   render: (args) =>
     Grid([
       {
         title: 'German (de-DE)',
-        args: { ...args, name: 'tp-de', locale: 'de-DE', precision: 'second', value: '14:30:15' },
+        args: {
+          ...args,
+          name: 'tp-de',
+          locale: 'de-DE',
+          precision: 'second',
+          value: '14:30:15',
+        },
       },
       {
         title: 'Korean (ko-KR)',
-        args: { ...args, name: 'tp-ko', locale: 'ko-KR', 'hour-format': '12', value: '14:30' },
+        args: {
+          ...args,
+          name: 'tp-ko',
+          locale: 'ko-KR',
+          'hour-format': '12',
+          value: '14:30',
+        },
       },
       {
         title: 'Arabic (ar-EG)',
-        args: { ...args, name: 'tp-ar', locale: 'ar-EG', 'hour-format': '12', value: '14:30' },
+        args: {
+          ...args,
+          name: 'tp-ar',
+          locale: 'ar-EG',
+          'hour-format': '12',
+          value: '14:30',
+        },
       },
     ]),
-};
+});
 
-export const CustomLabels: Story = {
+export const CustomLabels = meta.story({
   name: 'Custom labels',
   render: Template,
   args: {
@@ -306,92 +331,119 @@ export const CustomLabels: Story = {
     locale: 'fr-FR',
     value: '14:30',
   },
-};
+});
 
-export const RTL: Story = {
+export const RTL = meta.story({
   render: (args) => html`<div dir="rtl">${Template(args)}</div>`,
   args: { open: true, 'hour-format': '12', locale: 'ar-EG', value: '14:30' },
-};
+});
 
 /* -------------------------------- Constraints ------------------------------- */
 
-export const MinMax: Story = {
+export const MinMax = meta.story({
   name: 'Min and max allowed times',
   render: Template,
   args: { open: true, min: '09:30', max: '17:00', value: '12:00' },
   // The Now button is enabled or disabled depending on the time the snapshot is taken.
   parameters: { ...skipSnapshotParameters },
-};
+});
 
-export const Steps: Story = {
+export const Steps = meta.story({
   render: Template,
   args: { open: true, 'minute-step': 15, value: '10:45' },
-};
+});
 
 /* ----------------------------- Confirm and Now ----------------------------- */
 
-export const UtcNow: Story = {
+export const UtcNow = meta.story({
   name: 'Now in UTC',
   render: Template,
-  args: { open: true, nowProvider: () => new Date().toISOString().slice(11, 19) },
-};
+  args: {
+    open: true,
+    nowProvider: () => new Date().toISOString().slice(11, 19),
+  },
+});
 
-export const RequireConfirm: Story = {
+export const RequireConfirm = meta.story({
   name: 'Require confirmation',
   render: Template,
   args: { open: true, 'require-confirm': true, value: '09:30' },
-};
+});
 
-export const WithoutNow: Story = {
+export const WithoutNow = meta.story({
   name: 'Without the Now button',
   render: Template,
   args: { open: true, 'disable-now': true, value: '09:30' },
-};
+});
 
 /* ---------------------------------- States --------------------------------- */
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: Template,
   args: { disabled: true, value: '09:30' },
-};
+});
 
-export const Readonly: Story = {
+export const Readonly = meta.story({
   name: 'Read-only',
   render: Template,
   args: { readonly: true, value: '09:30' },
-};
+});
 
-export const WithPrefix: Story = {
+export const WithPrefix = meta.story({
   name: 'With prefix and suffix',
   render: Template,
-  args: { prefix: true, suffix: true, value: '09:30' },
-};
+  args: { showPrefix: true, showSuffix: true, value: '09:30' },
+});
 
-export const DisableClear: Story = {
+export const DisableClear = meta.story({
   name: 'Without the clear button',
   render: Template,
   args: { 'disable-clear': true, value: '09:30' },
-};
+});
 
-export const Optional: Story = {
+export const Optional = meta.story({
   name: 'Label with "Optional"',
   render: Template,
   args: { optionalLabel: true },
-};
+});
 
-export const ValidationStatus: Story = {
+export const ValidationStatus = meta.story({
   name: 'Validation',
   render: (args) =>
     Grid([
-      { title: 'Error', args: { ...args, name: 'tp-error', 'validation-status': 'error', value: '09:30' } },
-      { title: 'Success', args: { ...args, name: 'tp-success', 'validation-status': 'success', value: '09:30' } },
-      { title: 'Warning', args: { ...args, name: 'tp-warning', 'validation-status': 'warning', value: '09:30' } },
+      {
+        title: 'Error',
+        args: {
+          ...args,
+          name: 'tp-error',
+          'validation-status': 'error',
+          value: '09:30',
+        },
+      },
+      {
+        title: 'Success',
+        args: {
+          ...args,
+          name: 'tp-success',
+          'validation-status': 'success',
+          value: '09:30',
+        },
+      },
+      {
+        title: 'Warning',
+        args: {
+          ...args,
+          name: 'tp-warning',
+          'validation-status': 'warning',
+          value: '09:30',
+        },
+      },
     ]),
-};
+});
 
 /* ----------------------------- Form integration ---------------------------- */
 
-export const WithForm: Story = {
+export const WithForm = meta.story({
   name: 'Form integration',
   render: () => {
     const handleFormSubmit = (ev: Event) => {
@@ -418,7 +470,7 @@ export const WithForm: Story = {
           flex-direction: column;
           row-gap: var(--bq-spacing-m);
         }
-        .bq-story-time-picker-form label[slot='label'] {
+        .bq-story-time-picker-form label[slot="label"] {
           display: flex;
           flex-grow: 1;
           align-items: center;
@@ -455,7 +507,10 @@ export const WithForm: Story = {
           }
         }
       </style>
-      <link rel="stylesheet" href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css" />
+      <link
+        rel="stylesheet"
+        href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/night-owl.min.css"
+      />
 
       <div class="bq-story-time-picker-form">
         <bq-card>
@@ -473,7 +528,14 @@ export const WithForm: Story = {
               >
                 <label slot="label">Start time</label>
               </bq-time-picker>
-              <bq-time-picker name="end" min="08:00" max="18:00" minute-step="15" require-confirm required>
+              <bq-time-picker
+                name="end"
+                min="08:00"
+                max="18:00"
+                minute-step="15"
+                require-confirm
+                required
+              >
                 <label slot="label">End time</label>
               </bq-time-picker>
             </div>
@@ -499,16 +561,18 @@ export const WithForm: Story = {
         </bq-card>
       </div>
       <script type="module">
-        import hljs from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js';
-        import javascript from 'https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js';
+        import hljs from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/highlight.min.js";
+        import javascript from "https://unpkg.com/@highlightjs/cdn-assets@11.10.0/es/languages/javascript.min.js";
 
-        hljs.registerLanguage('javascript', javascript);
+        hljs.registerLanguage("javascript", javascript);
         hljs.highlightAll();
 
-        document.querySelectorAll('div.language-javascript').forEach((block) => {
-          hljs.highlightElement(block);
-        });
+        document
+          .querySelectorAll("div.language-javascript")
+          .forEach((block) => {
+            hljs.highlightElement(block);
+          });
       </script>
     `;
   },
-};
+});

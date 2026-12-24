@@ -1,28 +1,26 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { repeat } from 'lit-html/directives/repeat.js';
 
-import { ICON_WEIGHT } from '../bq-icon.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-icon.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-icon');
+
+const meta = preview.meta({
   title: 'Components/Icon',
   component: 'bq-icon',
   parameters: {
-    controls: { sort: 'requiredFirst' },
+    controls: { ...controls, sort: 'requiredFirst' },
     docs: {
       page: mdx,
     },
   },
   argTypes: {
-    icons: { table: { disable: true } },
-    color: { control: 'text' },
-    label: { control: 'text' },
-    name: { control: 'text' },
+    ...argTypes,
     size: { control: 'number' },
-    src: { control: 'text' },
-    weight: { control: 'select', options: [...ICON_WEIGHT] },
   },
   args: {
     color: 'text--brand',
@@ -31,10 +29,7 @@ const meta: Meta = {
     src: undefined,
     weight: undefined,
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => html`
   <bq-icon
@@ -47,23 +42,23 @@ const Template = (args: Args) => html`
   ></bq-icon>
 `;
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
   args: {
     name: 'bell-ringing',
   },
-};
+});
 
-export const Custom: Story = {
+export const Custom = meta.story({
   name: 'Custom icon',
   render: Template,
   args: {
     size: 256,
     src: './assets/wallet.svg',
   },
-};
+});
 
-export const ExploreIcons: Story = {
+export const ExploreIcons = meta.story({
   render: (args) => {
     // List of icons to show, these are just a few examples of the icons available in the library
     const ICONS = [
@@ -128,7 +123,7 @@ export const ExploreIcons: Story = {
           text-decoration: none;
         }
 
-        .bq-story-icon__cta bq-icon[slot='suffix'] {
+        .bq-story-icon__cta bq-icon[slot="suffix"] {
           margin-inline-start: var(--bq-spacing-m);
         }
 
@@ -192,12 +187,20 @@ export const ExploreIcons: Story = {
           >
             Phosphor icons library
           </a>
-          , is a flexible icon family for interfaces, diagrams, presentations — whatever, really, is free and
-          open-source, licensed under MIT.
+          , is a flexible icon family for interfaces, diagrams, presentations —
+          whatever, really, is free and open-source, licensed under MIT.
         </p>
-        <span>(Below, you're seeing only a few examples of the icons that the library provides)</span>
+        <span
+          >(Below, you're seeing only a few examples of the icons that the
+          library provides)</span
+        >
       </div>
-      <bq-button class="bq-story-icon__cta" appearance="primary" href="https://phosphoricons.com/" target="_blank">
+      <bq-button
+        class="bq-story-icon__cta"
+        appearance="primary"
+        href="https://phosphoricons.com/"
+        target="_blank"
+      >
         <bq-icon name="binoculars-fill" slot="prefix"></bq-icon>
         Explore all the icons available
         <bq-icon name="caret-right" slot="suffix"></bq-icon>
@@ -207,7 +210,8 @@ export const ExploreIcons: Story = {
         <bq-icon name="warning-fill" slot="icon"></bq-icon>
         Please notice
         <span slot="body">
-          The SVG icons will be flipped horizontally when the <code>dir="rtl"</code> attribute is used.
+          The SVG icons will be flipped horizontally when the
+          <code>dir="rtl"</code> attribute is used.
         </span>
       </bq-alert>
       <!-- Icons -->
@@ -217,7 +221,9 @@ export const ExploreIcons: Story = {
           (icon) => icon,
           (icon) => html`
             <div class="group bq-story-icon__item" role="button" tabindex="0">
-              <div class="bq-story-icon__preview">${Template({ ...args, name: icon })}</div>
+              <div class="bq-story-icon__preview">
+                ${Template({ ...args, name: icon })}
+              </div>
               <span class="bq-story-icon__name">${icon}</span>
             </div>
           `,
@@ -228,4 +234,4 @@ export const ExploreIcons: Story = {
   parameters: {
     chromatic: { disableSnapshot: true },
   },
-};
+});

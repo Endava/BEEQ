@@ -1,14 +1,18 @@
-import type { Args, Meta, StoryObj } from '@storybook/web-components-vite';
+import type { Args } from '@storybook/web-components-vite';
 import { html } from 'lit-html';
 
 import { isChromatic, skipSnapshotParameters } from '../../../../.storybook/chromatic-parameters';
-import { PROGRESS_BORDER_SHAPE, PROGRESS_THICKNESS, PROGRESS_TYPE } from '../bq-progress.types';
+import { getComponentControls } from '../../../../.storybook/controls';
+import preview from '../../../../.storybook/preview';
 import mdx from './bq-progress.mdx';
 
-const meta: Meta = {
+const { controls, argTypes } = getComponentControls('bq-progress');
+
+const meta = preview.meta({
   title: 'Components/Progress',
   component: 'bq-progress',
   parameters: {
+    controls,
     docs: {
       page: mdx,
     },
@@ -16,15 +20,7 @@ const meta: Meta = {
       disableSnapshot: isChromatic(), // Skip snapshots in Chromatic due to animation
     },
   },
-  argTypes: {
-    value: { control: 'number' },
-    indeterminate: { control: 'boolean' },
-    thickness: { control: 'select', options: [...PROGRESS_THICKNESS] },
-    type: { control: 'select', options: [...PROGRESS_TYPE] },
-    'border-shape': { control: 'select', options: [...PROGRESS_BORDER_SHAPE] },
-    label: { control: 'boolean' },
-    'enable-tooltip': { control: 'boolean' },
-  },
+  argTypes,
   args: {
     value: 0,
     indeterminate: false,
@@ -34,10 +30,7 @@ const meta: Meta = {
     label: false,
     'enable-tooltip': false,
   },
-};
-export default meta;
-
-type Story = StoryObj;
+});
 
 const Template = (args: Args) => {
   // In Chromatic environment, make sure indeterminate is always false
@@ -63,24 +56,24 @@ const Template = (args: Args) => {
   `;
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: Template,
   args: {
     value: 10,
   },
   parameters: skipSnapshotParameters,
-};
+});
 
-export const LargeThickness: Story = {
+export const LargeThickness = meta.story({
   render: Template,
   args: {
     value: 20,
     thickness: 'large',
   },
   parameters: skipSnapshotParameters,
-};
+});
 
-export const ErrorState: Story = {
+export const ErrorState = meta.story({
   name: 'Error',
   render: Template,
   args: {
@@ -88,39 +81,39 @@ export const ErrorState: Story = {
     type: 'error',
   },
   parameters: skipSnapshotParameters,
-};
+});
 
-export const BorderShape: Story = {
+export const BorderShape = meta.story({
   render: Template,
   args: {
     value: 80,
     'border-shape': 'square',
   },
   parameters: skipSnapshotParameters,
-};
+});
 
-export const WithLabel: Story = {
+export const WithLabel = meta.story({
   render: Template,
   args: {
     value: 60,
     label: true,
   },
   parameters: skipSnapshotParameters,
-};
+});
 
-export const WithTooltip: Story = {
+export const WithTooltip = meta.story({
   render: Template,
   args: {
     value: 80,
     'enable-tooltip': true,
   },
   parameters: skipSnapshotParameters,
-};
+});
 
-export const Indeterminate: Story = {
+export const Indeterminate = meta.story({
   render: Template,
   args: {
     indeterminate: true,
   },
   parameters: skipSnapshotParameters,
-};
+});
