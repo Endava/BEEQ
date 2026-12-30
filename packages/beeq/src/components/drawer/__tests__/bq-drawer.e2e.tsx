@@ -1,5 +1,6 @@
 import { h } from '@stencil/core';
 import { afterEach, describe, expect, it, render, vi, waitForStable } from '@stencil/vitest';
+import { userEvent } from 'vitest/browser';
 
 import { resolveColorToken } from '../../../shared/test-utils/resolveColorToken';
 import { getTextContent } from '../../../shared/utils/slot';
@@ -513,5 +514,82 @@ describe('bq-drawer', () => {
     await waitForChanges();
 
     expect(getDrawerPanel(drawer)).toEqualAttribute('aria-hidden', 'false');
+  });
+
+  describe('with an open popup inside', () => {
+    const popups = [
+      [
+        'bq-select',
+        () => (
+          <bq-select label="Popup">
+            <bq-option value="1">One</bq-option>
+          </bq-select>
+        ),
+      ],
+      ['bq-date-picker', () => <bq-date-picker />],
+      ['bq-time-picker', () => <bq-time-picker />],
+      [
+        'bq-dropdown',
+        () => (
+          <bq-dropdown>
+            <bq-button slot="trigger">Open</bq-button>
+            <bq-option value="1">One</bq-option>
+          </bq-dropdown>
+        ),
+      ],
+    ] as const;
+
+    const renderWithPopup = async (tag: string, popup: () => unknown) => {
+      const { root, waitForChanges } = await render(<bq-drawer open>{popup()}</bq-drawer>);
+      const drawer = root as HTMLBqDrawerElement;
+      const popupElem = root.querySelector<HTMLBqDropdownElement>(tag);
+
+      await waitForStable(popupElem);
+      popupElem.open = true;
+      await waitForChanges();
+
+      const afterClose = new Promise<void>((resolve) =>
+        root.addEventListener('bqAfterClose', () => resolve(), { once: true }),
+      );
+
+      return { drawer, popupElem, afterClose };
+    };
+
+    it.each(popups)('should let %s handle the first "Escape"', async (tag, popup) => {
+      const { drawer, popupElem, afterClose } = await renderWithPopup(tag, popup);
+
+      await userEvent.keyboard('{Escape}');
+      await vi.waitFor(() => expect(popupElem.open).toBe(false));
+      expect(drawer.open).toBe(true);
+
+      await userEvent.keyboard('{Escape}');
+      await afterClose;
+      expect(drawer.open).toBe(false);
+    });
+
+    it.each(popups)('should let %s handle the first outside click', async (tag, popup) => {
+      const { drawer, popupElem, afterClose } = await renderWithPopup(tag, popup);
+
+      await userEvent.click(document.documentElement, { position: { x: 2, y: 2 }, force: true });
+      await vi.waitFor(() => expect(popupElem.open).toBe(false));
+      expect(drawer.open).toBe(true);
+
+      await userEvent.click(document.documentElement, { position: { x: 2, y: 2 }, force: true });
+      await afterClose;
+      expect(drawer.open).toBe(false);
+    });
+
+    it('should stay open when selecting an option outside its bounds', async () => {
+      const { drawer, popupElem, afterClose } = await renderWithPopup(...popups[0]);
+      vi.spyOn(getDrawerPanel(drawer), 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1, 1));
+
+      await userEvent.click(popupElem.querySelector('bq-option').shadowRoot.querySelector('[part="base"]'));
+
+      await vi.waitFor(() => expect((popupElem as unknown as HTMLBqSelectElement).value).toBe('1'));
+      expect(drawer.open).toBe(true);
+
+      drawer.open = false;
+      await afterClose;
+    });
   });
 });
