@@ -1,7 +1,7 @@
 import type { EventEmitter } from '@stencil/core';
 import { Component, Element, Event, h, Listen, Method, Prop, State, Watch } from '@stencil/core';
 
-import { enter, hasSlotContent, leave, validatePropValue } from '../../shared/utils';
+import { enter, hasOpenPopup, hasSlotContent, leave, validatePropValue } from '../../shared/utils';
 import type { TDialogBorderRadius, TDialogFooterAppearance, TDialogSize } from './bq-dialog.types';
 import { DIALOG_FOOTER_APPEARANCE, DIALOG_SIZE } from './bq-dialog.types';
 
@@ -204,6 +204,8 @@ export class BqDialog {
     if (!this.dialogElem || this.disableCloseClickOutside) return;
     // Skip if the mouse button is not the main button
     if (event.button !== 0) return;
+    // An open select or picker inside the dialog is dismissed first
+    if (hasOpenPopup(this.el)) return;
 
     const rect = this.dialogElem.getBoundingClientRect();
     if (
@@ -221,7 +223,9 @@ export class BqDialog {
     const isEscapeKey = ev.key === 'Escape' || ev.key === 'Esc';
     if (!this.open || !this.dialogElem || !isEscapeKey) return;
 
-    if (this.disableCloseEscKeydown) {
+    // An open select or picker inside the dialog is dismissed first.
+    // Preventing the default also stops the browser from closing the native dialog.
+    if (this.disableCloseEscKeydown || hasOpenPopup(this.el)) {
       ev.preventDefault();
       return;
     }

@@ -1,7 +1,7 @@
 import type { EventEmitter } from '@stencil/core';
 import { Component, Element, Event, Host, h, Listen, Method, Prop, State, Watch } from '@stencil/core';
 
-import { enter, hasSlotContent, isNil, leave, validatePropValue } from '../../shared/utils';
+import { enter, hasOpenPopup, hasSlotContent, isNil, leave, validatePropValue } from '../../shared/utils';
 import type { TDrawerPlacement, TDrawerPosition } from './bq-drawer.types';
 import { DRAWER_PLACEMENT, DRAWER_POSITIONS } from './bq-drawer.types';
 
@@ -212,6 +212,8 @@ export class BqDrawer {
     if (!this.drawerElem || this.closeOnClickOutside) return;
     // Skip if the mouse button is not the main button
     if (event.button !== 0) return;
+    // An open select or picker inside the drawer is dismissed first
+    if (hasOpenPopup(this.el)) return;
 
     const rect = this.drawerElem.getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right) {
@@ -223,6 +225,8 @@ export class BqDrawer {
   async handleKeyDown(event: KeyboardEvent) {
     if (!this.open) return;
     if (!this.drawerElem || this.closeOnEsc || !(event.key === 'Escape' || event.key === 'Esc')) return;
+    // An open select or picker inside the drawer is dismissed first
+    if (hasOpenPopup(this.el)) return;
 
     await this.hide();
   }

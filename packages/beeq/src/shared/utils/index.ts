@@ -7,6 +7,7 @@ export * from './event';
 export * from './form';
 export * from './getNextElement';
 export * from './getRandom';
+export * from './hasOpenPopup';
 export * from './isClient';
 export * from './isDefined';
 export * from './isEmpty';
